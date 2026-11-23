@@ -10,4 +10,3 @@ generator = MazeGenerator(
 generator.generate()
 display = Maze(generator._maze, generator._width, generator._height)
 display.run()
-

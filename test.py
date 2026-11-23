@@ -63,4 +63,61 @@
 #     clock.tick(60)
 
 #     pygame.display.flip()
+# import pygame
 
+
+# pygame.init()
+# screen = pygame.display.set_mode((1280, 720))
+# clock = pygame.time.Clock()
+# runing = True
+# dt = 0
+
+# start_game = pygame.Vector2(screen.get_width() / 2, screen.get_height() / 2)
+
+# while runing:
+#     for event in pygame.event.get():
+#         if event.type == pygame.QUIT:
+#             runing = False
+#         # elif event.type == pygame.KEYDOWN:
+#             # runing = False
+
+#     screen.fill("Yellow")
+    
+#     pygame.font.init()
+#     x = pygame.font.get_default_font()
+    
+
+#     pygame.display.flip()
+
+#     dt = clock.tick(60) / 1000
+
+# pygame.quit
+
+
+import pygame
+import os
+
+pygame.init()
+os.system('clear')
+os.system('echo Starting Game . . . ')
+screen = pygame.display.set_mode((1080, 1080))
+
+# 1. Load the image as a Surface
+player_img = pygame.image.load("player.png")
+
+running = True
+while running:
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            running = False
+
+    # 2. Clear the screen
+    screen.fill((30, 30, 30))
+
+    # 3. Blit the image at x=100, y=150
+    screen.blit(player_img, (540, 540))
+
+    # 4. Update the display so changes appear
+    pygame.display.flip()
+
+pygame.quit()
