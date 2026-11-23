@@ -1,42 +1,19 @@
 import pygame
 from typing import List
+import random
+from .pac_man import PacMan
+from .cell import Cell
+from .wall import Wall
+from .ghost import Ghost
 
-class Cell:
-    size = 80
-    _image = pygame.image.load("images/wall.jpg")
-    cell_image = pygame.transform.scale(_image, (size - 5, size - 5))
-    def __init__(self): 
-        self.walls = {
-            "top": False,
-            "buttom": False,
-            "left": False,
-            "right": False
-        }
-        self.value = None
 
-class Wall:
-    north = 1
-    east = 2
-    sougth = 4
-    west = 8
-    width = 10
-    _wall_image = pygame.image.load("images/wall.jpg")
-    ver_wall = pygame.transform.scale(_wall_image, (width, Cell.size))
-    hor_wall = pygame.transform.scale(_wall_image, (Cell.size, width))
+DIRECTIONS = {
+    "right": (1, 0),
+    "left": (-1, 0),
+    "top": (0, -1),
+    "buttom": (0, 1),
+}
 
-class PacMan:
-    _image = pygame.image.load("images/pacman.png")
-    pacman_image = pygame.transform.scale(_image, (Cell.size - 20, Cell.size - 20))
-    pos = [0, 0]
-    p_pos = [0, 0] # pixel cordinates
-    direction = "top"
-
-class Ghost:
-    _red_image = pygame.image.load("images/red_ghost.png")
-    red_ghost_image = pygame.transform.scale(_red_image, (Cell.size - 30, Cell.size - 30))
-
-    _blue_image = pygame.image.load("images/blue_ghost.png")
-    blue_ghost_image = pygame.transform.scale(_blue_image, (Cell.size - 30, Cell.size - 30))
 
 
 class Maze:
@@ -47,6 +24,9 @@ class Maze:
         self._heigth = heigth
         self._window = None
         self._clock = pygame.time.Clock()
+        self._build_maze()
+        self.ghost = Ghost((self._width, self._heigth))
+        self.ghosts = [self.ghost.Blue, self.ghost.Pink, self.ghost.Yellow, self.ghost.Red]
         
     def _build_maze(self):
         for y in range(self._heigth):
@@ -84,7 +64,7 @@ class Maze:
                 if cell.value & Wall.sougth:
                     self.window.blit(
                         Wall.hor_wall,
-                        (x * Cell.size ,( y + 1) * Cell.size)
+                        (x * Cell.size , (y + 1) * Cell.size)
                     )
                     cell.walls["buttom"] = True
         
@@ -106,103 +86,114 @@ class Maze:
             PacMan.p_pos[0] * Cell.size + Cell.size / 4,
             PacMan.p_pos[1] * Cell.size + Cell.size / 4,
         )
-        self.window.blit(PacMan.pacman_image, pac_pos)
+        self.window.blit(PacMan.images[PacMan.direction], pac_pos)
 
     def _guid_pacman(self, key: int) -> None:
-        x, y = PacMan.pos
 
         if key == pygame.K_RIGHT:
-            if not self._maze[y][x].walls["right"]:
-                PacMan.direction = "right"
+            PacMan.next_direction = "right"
+
         if key == pygame.K_LEFT:
-            if not self._maze[y][x].walls["left"]:
-                PacMan.direction = "left"
+            PacMan.next_direction = "left"
+
         if key == pygame.K_UP:
-            if not self._maze[y][x].walls["top"]:
-                PacMan.direction = "top"
+            PacMan.next_direction = "top"
+
         if key == pygame.K_DOWN:
-            if not self._maze[y][x].walls["buttom"]: 
-                PacMan.direction = "buttom"
+            PacMan.next_direction = "buttom"
 
-    
     def _move_pac_man(self, dt) -> None:
+
+        if PacMan.move:
+
+            x, y = PacMan.pos
+
+            if PacMan.arrived:
+                direction = PacMan.direction
+                next_direction = PacMan.next_direction
+
+
+                if next_direction and not self._maze[y][x].walls[next_direction]:
+                    dx, dy = DIRECTIONS[next_direction]
+                    target_x = x + dx
+                    target_y = y + dy
+
+                    PacMan.target = target_x, target_y
+                    PacMan.direction = PacMan.next_direction
+
+                elif not self._maze[y][x].walls[direction]:
+                    dx, dy = DIRECTIONS[direction]
+                    target_x = x + dx
+                    target_y = y + dy
+
+                    PacMan.target = target_x, target_y
+                else:
+                    PacMan.target = x, y
+
+            speed = 5
+            step = speed * dt
+
+            remaining_x = PacMan.target[0] - PacMan.p_pos[0]
+            remaining_y = PacMan.target[1] - PacMan.p_pos[1]
+
+            distance = abs(remaining_x) + abs(remaining_y)
+
+            if step >= distance:
+                PacMan.p_pos = [PacMan.target[0], PacMan.target[1]]
+                PacMan.pos = [PacMan.target[0], PacMan.target[1]]
+                PacMan.arrived = True
+            else:
+                PacMan.p_pos[0] += (PacMan.target[0] - x) * step
+                PacMan.p_pos[1] += (PacMan.target[1] - y) * step
+                PacMan.arrived = False
+
+    def _move_ghosts(self, dt) -> None:
+
+        for ghost in self.ghosts:
+            x, y = ghost.pos
+
+            if ghost.arrived:
+                ghost.direction = random.choice(["left", "right", "top", "buttom"])
+
+                if not self._maze[y][x].walls[ghost.direction]:
+                    dx, dy = DIRECTIONS[ghost.direction]
+                    ghost.target = [x + dx, y + dy]
+
+            speed = 2
+            step = speed * dt
+
+            remaining_x = ghost.target[0] - ghost.p_pos[0]
+            remaining_y = ghost.target[1] - ghost.p_pos[1]
+
+            distance = abs(remaining_x) + abs(remaining_y)
+
+            if step >= distance:
+                ghost.p_pos = [ghost.target[0], ghost.target[1]]
+                ghost.pos = [ghost.target[0], ghost.target[1]]
+                ghost.arrived = True
+            else:
+                ghost.p_pos[0] += (ghost.target[0] - x) * step
+                ghost.p_pos[1] += (ghost.target[1] - y) * step
+                ghost.arrived = False
+
+            
+
+    def _draw_ghosts(self):
         
-        x, y = PacMan.pos
-        direction = PacMan.direction
+        for ghost in self.ghosts:
+            ghost_pos = (
+                ghost.p_pos[0] * Cell.size +  Cell.size / 4,
+                ghost.p_pos[1] * Cell.size +  Cell.size / 4
+            )
+            self.window.blit(ghost.ghost_image, ghost_pos)
 
-        target = None
-        if direction == "left":
-            target = (x - 1, y)
-        if direction == "right":
-            target = (x + 1, y)
-        if direction == "top":
-            target = (x, y - 1)
-        if direction == "buttom":
-            target = (x, y + 1)
-
-        # speed = 3
-        # step = speed * dt
-
-        # remaining_x = target[0] - PacMan.p_pos[0]
-        # remaining_y = target[1] - PacMan.p_pos[1]
-
-        # distance = abs(remaining_x) + abs(remaining_y)
-
-        # if step >= distance:
-        #     PacMan.p_pos = [target[0], target[1]]
-        #     PacMan.pos = [target[0], target[1]]
-        # else:
-        if not self._maze[y][x].walls[direction]:
-            if direction == "right":
-                PacMan.p_pos[0] += 
-            if direction == "left":
-                PacMan.p_pos[0] -= 1 * step
-            if direction == "top":
-                PacMan.p_pos[1] -= 1 * step
-            if direction == "buttom":
-                PacMan.p_pos[1] += 1 * step
-        if PacMan.p_pos == target:
-            PacMan.pos[0] += 1
-
-    def _move_pac_man(self, dt) -> None:
-        x, y = PacMan.pos
-        direction = PacMan.direction
-
-        directions = {
-            "right": (1, 0),
-            "left": (-1, 0),
-            "top": (0, -1),
-            "buttom": (0, 1),
-        }
-
-        dx, dy = directions[direction]
-
-        if self._maze[y][x].walls[direction]:
-            return
-
-        target_x = x + dx
-        target_y = y + dy
-
-        speed = 3  # grid cells per second
-        step = speed * dt
-
-        remaining_x = target_x - PacMan.p_pos[0]
-        remaining_y = target_y - PacMan.p_pos[1]
-
-        distance = abs(remaining_x) + abs(remaining_y)
-
-        if step >= distance:
-            PacMan.p_pos = [target_x, target_y]
-            PacMan.pos = [target_x, target_y]
-        else:
-            PacMan.p_pos[0] += dx * step
-            PacMan.p_pos[1] += dy * step
 
     def _hundle_events(self) -> bool:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 return False
             if event.type == pygame.KEYDOWN:
+                PacMan.move = True
                 self._guid_pacman(event.key)      
         return True
 
@@ -210,7 +201,9 @@ class Maze:
         self._draw_walls()
         self._draw_42_cells()
         self._draw_pac_man()
+        self._draw_ghosts()
         self._move_pac_man(dt)
+        self._move_ghosts(dt)
         pygame.display.flip()
     
     def run(self):
@@ -222,12 +215,13 @@ class Maze:
             )
         running = True
         dt = 0
-        self._build_maze()
+        
         while running:
             running = self._hundle_events()
-            self.window.fill("black")
+            self.window.fill((0, 0, 0))
             self._draw(dt)
             dt = self._clock.tick(60) / 1000
+
         pygame.quit()
 
             
