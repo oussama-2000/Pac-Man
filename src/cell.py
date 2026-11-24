@@ -2,8 +2,8 @@ import pygame
 
 class Cell:
     size = 80
-    _image = pygame.image.load("images/wall.jpg")
-    cell_image = pygame.transform.scale(_image, (size - 5, size - 5))
+    image = pygame.image.load("images/42cell.jpg")
+
     def __init__(self): 
         self.walls = {
             "top": False,

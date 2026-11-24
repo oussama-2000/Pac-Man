@@ -8,7 +8,7 @@ with open("src/config.json", "r") as config_file:
 generator = MazeGenerator(
     size=(config_data['width'], config_data['height']),
     perfect=False,
-    seed=config_data['seed']
+    # seed=config_data['seed']
 )
 
 
