@@ -48,23 +48,41 @@ class MainMenu:
         ]
         self.selected_index = 0
         self.running = True
+        self.ins = False
 
     def handle_events(self):
         for event in self.gfx.poll_events():
-            if event.type == pygame.QUIT:
-                self.running = False
-            elif event.type == pygame.KEYDOWN:
-                if event.key == pygame.K_UP:
-                    self.selected_index = (self.selected_index - 1) % len(self.options)
-                elif event.key == pygame.K_DOWN:
-                    self.selected_index = (self.selected_index + 1) % len(self.options)
-                elif event.key == pygame.K_RETURN or event.key == pygame.K_SPACE:
-                    if self.selected_index == 3:
-                        self.running = False
-                    else:
-                        print(self.options[self.selected_index])
-                elif event.key == pygame.K_ESCAPE:
+            if self.ins is False:
+                if event.type == pygame.QUIT:
                     self.running = False
+                elif event.type == pygame.KEYDOWN:
+                    if event.key == pygame.K_UP:
+                        self.selected_index = (self.selected_index - 1) % len(self.options)
+                    elif event.key == pygame.K_DOWN:
+                        self.selected_index = (self.selected_index + 1) % len(self.options)
+                    elif event.key == pygame.K_RETURN or event.key == pygame.K_SPACE:
+                        if self.selected_index == 3:
+                            self.running = False
+                        elif self.selected_index == 2:
+                            self.ins = True
+                            self.gfx.clear((0, 0, 0))
+                            instructions = pygame.image.load("images/instructions.png").convert()
+                            self.gfx.screen.blit(instructions, (0, 0))
+                        elif self.selected_index == 0:
+                            # Maze Start Hna
+                            pass
+                        elif self.selected_index == 1:
+                            # HighScores Table
+                            self.ins = True
+                            self.gfx.clear((0, 0, 0))
+                            highscores = pygame.image.load("images/highscores.png").convert()
+                            self.gfx.screen.blit(highscores, (0, 0))
+                    elif event.key == pygame.K_ESCAPE:
+                        self.running = False
+            else:
+                if event.type == pygame.KEYDOWN:
+                    if event.key == pygame.K_ESCAPE:
+                        self.ins = False
 
     def render(self):
         self.gfx.draw_background()
@@ -87,8 +105,9 @@ gfx = MlxGraphics()
 menu = MainMenu(gfx=gfx)
 
 while menu.running:
+    if menu.ins is False:
+        menu.render()
     menu.handle_events()
-    menu.render()
     gfx.present(60)
 
 gfx.destroy()
