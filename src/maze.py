@@ -24,6 +24,7 @@ class Maze:
         self.size = (width, heigth)
         self._window = None
         self._clock = pygame.time.Clock()
+        self.running = True
         self.PACMAN = PacMan(maze)
         self.GHOSTS = [
             Red(maze, self.size),
@@ -38,7 +39,11 @@ class Maze:
         self._build_maze()
         self._define_super_pac_gums()
         self._define_pac_gums()
+        self.heart_image = pygame.image.load("images/heart.png")
+        self.hearts = 3
         self.score = 0
+        pygame.font.init()
+        self.font = pygame.font.Font(None, 40)
 
     def _build_maze(self):
         for y in range(self._heigth):
@@ -164,6 +169,25 @@ class Maze:
             )
             self.window.blit(self.s_pac_gum_image, pos)
 
+    def _draw_hearts(self):
+        margin = 0
+        for _ in range(self.hearts):
+            pos = (
+                margin * Cell.size,
+                self._heigth * (Cell.size + 1) 
+            )
+            self.window.blit(self.heart_image, pos)
+            margin += 0.5
+
+    def _draw_level(self):
+        score = self.font.render(f"Score: {str(self.score)}", True, (255, 255, 255))
+        pos = (
+            0,
+            self._heigth * (Cell.size + 4)
+        )
+        self.window.blit(score, pos)
+
+
     def _hundle_events(self) -> bool:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
@@ -180,34 +204,44 @@ class Maze:
         self._draw_super_pac_gums()
         self._draw_pac_man()
         self._draw_ghosts()
+        self._draw_hearts()
+        self._draw_level()
         pygame.display.flip()
 
     def _move(self, dt) -> None:
         self.PACMAN._move_pac_man(dt)
+
         if self.PACMAN.pos in self.pac_gums_pos:
             self.pac_gums_pos.remove(self.PACMAN.pos)
-            self.score += 0.5
-            print(self.score)
+            self.score += 1
+
         if self.PACMAN.pos in self.s_pac_gums_pos:
             self.s_pac_gums_pos.remove(self.PACMAN.pos)
-            self.score += 1
-            print(self.score)
+            self.score += 2
+
         for ghost in self.GHOSTS:
             ghost._move_ghost(dt)
-
+            if ghost.pos == self.PACMAN.pos:
+                self.hearts -= 1
+                if self.hearts == 0:
+                    self.running = False
+                self.PACMAN.pos = [7, 8]
+                self.PACMAN.p_pos = [7, 8]
+                self.PACMAN.move = False
+            
 
     def run(self):
 
         pygame.init()
         self.window = pygame.display.set_mode(
             (self._heigth * Cell.size + Wall.width,
-             self._width * Cell.size + Wall.width)
+             self._width * Cell.size + Wall.width + 150)
             )
-        running = True
         dt = 0
         
-        while running:
-            running = self._hundle_events()
+        while self.running:
+
+            self.running = self._hundle_events()
             self.window.fill((0, 0, 0))
             self._draw()
             self._move(dt)

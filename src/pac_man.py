@@ -34,6 +34,7 @@ class PacMan:
         self.next_direction = None
         self.arrived = True
         self.target = []
+        # self.eaten = False
 
         self._maze = maze
 
@@ -82,5 +83,4 @@ class PacMan:
                 self.p_pos[1] += (self.target[1] - y) * step
                 self.arrived = False
 
-        return self.pos
 
