@@ -94,30 +94,36 @@
 # pygame.quit
 
 
-import pygame
-import os
+# import pygame
+# import os
 
-pygame.init()
-os.system('clear')
-os.system('echo Starting Game . . . ')
-screen = pygame.display.set_mode((1080, 1080))
+# pygame.init()
+# os.system('clear')
+# os.system('echo Starting Game . . . ')
+# screen = pygame.display.set_mode((1080, 1080))
 
-# 1. Load the image as a Surface
-player_img = pygame.image.load("player.png")
+# # 1. Load the image as a Surface
+# player_img = pygame.image.load("player.png")
 
-running = True
-while running:
-    for event in pygame.event.get():
-        if event.type == pygame.QUIT:
-            running = False
+# running = True
+# while running:
+#     for event in pygame.event.get():
+#         if event.type == pygame.QUIT:
+#             running = False
 
-    # 2. Clear the screen
-    screen.fill((30, 30, 30))
+#     # 2. Clear the screen
+#     screen.fill((30, 30, 30))
 
-    # 3. Blit the image at x=100, y=150
-    screen.blit(player_img, (540, 540))
+#     # 3. Blit the image at x=100, y=150
+#     screen.blit(player_img, (540, 540))
 
-    # 4. Update the display so changes appear
-    pygame.display.flip()
+#     # 4. Update the display so changes appear
+#     pygame.display.flip()
 
-pygame.quit()
+# pygame.quit()
+
+x = [(15, 66), (1588, 79)]
+
+
+for index, (player, score) in enumerate(x):
+    print(index, player, score)
