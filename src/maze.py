@@ -37,12 +37,13 @@ class Maze:
         self.s_pac_gums_pos = []
         self.pac_gum_image = pygame.image.load("images/pacgum.png")
         self.s_pac_gum_image = pygame.image.load("images/super_pacgum.png")
+        self.lives_image = pygame.image.load("images/lives.png")
         self._build_maze()
         self._define_super_pac_gums()
         self._define_pac_gums()
         self.score = 0
         self.splinta = False
-        # self.lives = 3
+        self.lives = 3
 
     def _build_maze(self):
         for y in range(self._heigth):
@@ -168,6 +169,11 @@ class Maze:
             )
             self.window.blit(self.s_pac_gum_image, pos)
 
+    def _draw_hud(self, hearts: int):
+        for i in range(hearts):
+            print(i)
+            self.window.blit(self.lives_image, (0, i + 10))
+
     def _hundle_events(self) -> bool:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
@@ -186,6 +192,7 @@ class Maze:
         self._draw_super_pac_gums()
         self._draw_pac_man()
         self._draw_ghosts()
+        self._draw_hud(15)
         pygame.display.flip()
 
     def _move(self, dt) -> None:
@@ -206,10 +213,10 @@ class Maze:
                 ghost._move_ghost(dt, self.PACMAN.pos)
             else:
                 ghost._move_ghost(dt, None)
-            # if ghost.pos == self.PACMAN.pos:
-            #     self.lives -= 1
-            #     self.PACMAN.pos = [7, 8]
-            #     self.PACMAN.p_pos = [7, 8]
+            if ghost.pos == self.PACMAN.pos:
+                self.lives -= 1
+                self.PACMAN.pos = [7, 8]
+                self.PACMAN.p_pos = [7, 8]
 
     def run(self):
 
@@ -222,8 +229,8 @@ class Maze:
         dt = 0
 
         while running:
-            # if self.lives == 0:
-            #     break
+            if self.lives == 0:
+                break
             if self.splinta is True:
                 break
             running = self._hundle_events()
