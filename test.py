@@ -4,7 +4,7 @@
 
 # window = pygame.display.set_mode((800, 800))
 # running = True
-# image = pygame.image.load("cc.png").convert_alpha()
+# image = pygame.image.load("images/cc.png").convert_alpha()
 # queen = pygame.transform.scale(image, (100, 100))
 
 # cell_size = 100
@@ -65,6 +65,7 @@
 #     pygame.display.flip()
 # import pygame
 
+<<<<<<< HEAD
 
 # pygame.init()
 # screen = pygame.display.set_mode((1280, 720))
@@ -127,3 +128,7 @@ x = [(15, 66), (1588, 79)]
 
 for index, (player, score) in enumerate(x):
     print(index, player, score)
+=======
+t = (0, 0)
+t[0] = 4
+>>>>>>> main

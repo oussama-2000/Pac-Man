@@ -1,17 +1,60 @@
+# from mazegenerator import MazeGenerator
+# from src.maze import Maze
+# import json
+# from src.menu import MlxGraphics, MainMenu
+
+
+# # with open("src/config.json", "r") as config_file:
+# #     config_data = json.load(config_file)
+# #     print(config_data['width'], config_data['height'])
+
+# generator = MazeGenerator(
+#     size=(16, 16),
+#     perfect=False,
+#     # seed=config_data['seed']
+# )
+
+
+# gfx = MlxGraphics()
+# menu = MainMenu(gfx=gfx)
+
+# try:
+#     while menu.running:
+#         if menu.ins is False:
+#             menu.render()
+#         menu.handle_events()
+#         gfx.present(60)
+
+#     gfx.destroy()
+# except Exception as e:
+#     print(e)
+# print("here")
+
+# display = Maze(generator._maze, generator._width, generator._height)
+# display.run()
+
 import pygame
-from highscores import HighScores
+from pygame import Surface
+from src.highscores import HighScores
+from mazegenerator import MazeGenerator
+from src.maze import Maze
 
 
 class MlxGraphics:
     def __init__(self):
-        self.width = 1080
-        self.height = 1080
+        self.width: int = 1080
+        self.height: int = 1080
         pygame.init()
-        self.screen = pygame.display.set_mode((self.width, self.height))
+        self.screen: Surface = pygame.display.set_mode((self.width, self.height))
         pygame.display.set_caption("PAC-MAN")
         self.clock = pygame.time.Clock()
         self.regular_font = pygame.font.Font(None, 28)
         self.larger_font = pygame.font.Font(None, 56)
+        self.generator = MazeGenerator(
+                            size=(16, 16),
+                            perfect=False,
+                            # seed=config_data['seed']
+                        )
 
     def clear(self, color: tuple[int, int, int]):
         self.screen.fill(color)
@@ -24,7 +67,9 @@ class MlxGraphics:
     def draw_background(self):
         self.show_image("images/mainnew.png")
 
-    def draw_text_centered(self, text, y, color, large=False) -> None:
+    def draw_text_centered(self, text: str, y: int,
+                           color: tuple[int, int, int], large=False) -> None:
+
         active_font = self.larger_font if large else self.regular_font
         text_surface = active_font.render(text, False, color)
         x = (self.width - text_surface.get_width()) // 2
@@ -55,7 +100,7 @@ class MainMenu:
         self.running = True
         self.ins = False
 
-    def highscores_list(self, path):
+    def highscores_list(self, path: str):
         return self.highscore.highscores_handle(path)
 
     def handle_events(self):
@@ -88,7 +133,14 @@ class MainMenu:
 
         elif self.selected_index == 0:
             self.ins = True
-            self.gfx.show_image("images/start_game.png")
+            # self.gfx.show_image("images/start_game.png")
+            display = Maze(self.gfx.generator.maze,
+                           self.gfx.generator._width,
+                           self.gfx.generator._height)
+            if display.splinta is False:
+                display.run()
+            else:
+                self.ins = False
 
         elif self.selected_index == 1:
             self.ins = True
