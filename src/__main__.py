@@ -1,17 +1,15 @@
-from mazegenerator import MazeGenerator
-from src.maze import Maze
-import json
 
-with open("src/config.json", "r") as config_file:
-    config_data = json.load(config_file)
-
-generator = MazeGenerator(
-    size=(config_data['width'], config_data['height']),
-    perfect=False,
-    # seed=config_data['seed']
-)
+from .levels import levels
 
 
-display = Maze(generator._maze, generator._width, generator._height)
-display.run()
+
+running = True
+level = 0
+while True:
+    curr_level = levels[level]
+    curr_level.start()
+    if curr_level.state == "lost":
+        break
+    level += 1
+
 

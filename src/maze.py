@@ -6,6 +6,7 @@ from .wall import Wall
 from .ghost import Blue, Red, Pink, Yellow
 from .pac_gum import PacGum, SuperPacGum
 import random
+import time
 
 DIRECTIONS = {
     "right": (1, 0),
@@ -17,10 +18,12 @@ DIRECTIONS = {
 
 class Maze:
 
-    def __init__(self, maze: List[List[int]], width: int, heigth: int):
+    def __init__(self, maze: List[List[int]], width: int, heigth: int, pacgums_number: int, duration: int):
         self._maze = maze
         self._width = width
         self._heigth = heigth
+        self.pac_gums_number = pacgums_number
+        self.duration = duration
         self.size = (width, heigth)
         self._window = None
         self._clock = pygame.time.Clock()
@@ -44,6 +47,10 @@ class Maze:
         self.score = 0
         pygame.font.init()
         self.font = pygame.font.Font(None, 40)
+        self.pac_gums_eaten = False
+        self.spent_time = 0
+        
+
 
     def _build_maze(self):
         for y in range(self._heigth):
@@ -53,9 +60,8 @@ class Maze:
                 self._maze[y][x] = cell
 
     def _define_pac_gums(self):
-        k = 80
         p = 0
-        while p < k:
+        while p < self.pac_gums_number:
             x = random.randint(0, self._width - 1)
             y = random.randint(0, self._heigth - 1)
             if self._maze[y][x].value == 15 or [x, y] in self.s_pac_gums_pos:
@@ -174,16 +180,25 @@ class Maze:
         for _ in range(self.hearts):
             pos = (
                 margin * Cell.size,
-                self._heigth * (Cell.size + 1) 
+                self._heigth * (Cell.size + 2) 
             )
             self.window.blit(self.heart_image, pos)
             margin += 0.5
 
+    def _draw_time(self):
+            spent_time = self.font.render(f"Time: {int(self.spent_time)} / {self.duration} s", True, (255, 255, 255))
+
+            pos = (
+                Cell.size * 2,
+                self._heigth * (Cell.size + 2) 
+            )
+            self.window.blit(spent_time, pos)
+
     def _draw_level(self):
         score = self.font.render(f"Score: {str(self.score)}", True, (255, 255, 255))
         pos = (
-            0,
-            self._heigth * (Cell.size + 4)
+            Cell.size * 5,
+            self._heigth * (Cell.size + 2)
         )
         self.window.blit(score, pos)
 
@@ -206,6 +221,7 @@ class Maze:
         self._draw_ghosts()
         self._draw_hearts()
         self._draw_level()
+        self._draw_time()
         pygame.display.flip()
 
     def _move(self, dt) -> None:
@@ -213,34 +229,62 @@ class Maze:
 
         if self.PACMAN.pos in self.pac_gums_pos:
             self.pac_gums_pos.remove(self.PACMAN.pos)
-            self.score += 1
+            self.score += 10
+            return # solves the double score increment
 
         if self.PACMAN.pos in self.s_pac_gums_pos:
             self.s_pac_gums_pos.remove(self.PACMAN.pos)
-            self.score += 2
+            self.score += 50
+            for ghost in self.GHOSTS:
+                ghost.run_away = True
+            return
 
-        for ghost in self.GHOSTS:
-            ghost._move_ghost(dt)
-            if ghost.pos == self.PACMAN.pos:
-                self.hearts -= 1
-                if self.hearts == 0:
-                    self.running = False
-                self.PACMAN.pos = [7, 8]
-                self.PACMAN.p_pos = [7, 8]
-                self.PACMAN.move = False
+        if not self.pac_gums_pos and not self.s_pac_gums_pos:
+            self.pac_gums_eaten = True
+
+        if self.PACMAN.move:
+            for ghost in self.GHOSTS:
+                if isinstance(ghost, Red):
+                    ghost._move_ghost(dt, self.PACMAN.pos)
+                else:
+                    ghost._move_ghost(dt)
+
+                if ghost.pos == self.PACMAN.pos:
+                    if ghost.run_away:
+                        self.GHOSTS.remove(ghost)
+                    else:
+                        self.hearts -= 1
+                        if self.hearts == 0:
+                            self.running = False
+
+                        self.PACMAN.initalize_pos()
+
+                        for g in self.GHOSTS:
+                            g.initalize_pos()
             
 
-    def run(self):
+    def run(self) -> bool:
 
         pygame.init()
         self.window = pygame.display.set_mode(
             (self._heigth * Cell.size + Wall.width,
-             self._width * Cell.size + Wall.width + 150)
+             self._width * Cell.size + Wall.width + 100)
             )
         dt = 0
-        
-        while self.running:
+        start = time.time()
 
+        while self.running:
+            if self.pac_gums_eaten:
+                return True
+
+            if self.PACMAN.move:
+                self.spent_time = time.time() - start
+
+            if self.spent_time >= self.duration:
+                pygame.quit()
+                return False
+
+            
             self.running = self._hundle_events()
             self.window.fill((0, 0, 0))
             self._draw()
@@ -248,5 +292,7 @@ class Maze:
             dt = self._clock.tick(60) / 1000
 
         pygame.quit()
+
+        return False
 
             

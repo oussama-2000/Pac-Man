@@ -11,6 +11,8 @@ DIRECTIONS = {
 class PacMan:
     def __init__(self, maze):
         
+        self._maze = maze
+
         left_image = pygame.image.load("images/pac_man/left.png")
         right_image = pygame.image.load("images/pac_man/right.png")
         top_image = pygame.image.load("images/pac_man/top.png")
@@ -27,16 +29,16 @@ class PacMan:
             "top": top_pacman_image,
             "buttom": buttom_pacman_image,
         }
-        self.pos = [7, 8]
-        self.p_pos = [7, 8]
+
+        self.init_pos = [7, 8]
+        self.pos = self.init_pos.copy()
+        self.p_pos = self.init_pos.copy()
+
         self.move = False
         self.direction = "top"
         self.next_direction = None
         self.arrived = True
         self.target = []
-        # self.eaten = False
-
-        self._maze = maze
 
     def _move_pac_man(self, dt) -> None:
 
@@ -83,4 +85,9 @@ class PacMan:
                 self.p_pos[1] += (self.target[1] - y) * step
                 self.arrived = False
 
+    def initalize_pos(self):
+        self.pos = self.init_pos.copy()
+        self.p_pos = self.init_pos.copy()
+        self.target = self.init_pos.copy()
+        self.move = False
 
