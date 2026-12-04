@@ -9,12 +9,7 @@ DIRECTIONS = {
     "top": (0, -1),
     "buttom": (0, 1),
 }
-OPOSITS = {
-    "right": "left",
-    "left": "right",
-    "top": "buttom",
-    "buttom": "top"
-}
+
 
 class Ghost:
     def __init__(self, maze, maze_size):
@@ -28,6 +23,8 @@ class Ghost:
         self.direction = None
         self.arrived = False
         self.run_away = False
+        self.eaten = False
+        self.eaten_time = 0
 
     def _bfs_next_direction(self, goal):
         """Return the direction name of the first step on the
@@ -64,7 +61,7 @@ class Ghost:
             cell = came_from[cell][0]
         return came_from[cell][1]
 
-    def _move_ghost(self, dt, goal=None) -> None:
+    def _move_ghost(self, dt: int, speed: float, goal=None) -> None:
         
         x, y = self.pos
 
@@ -74,7 +71,7 @@ class Ghost:
                 
                 direction = self._bfs_next_direction(goal)
                     
-                if not self._maze[y][x].walls[direction]:
+                if direction and not self._maze[y][x].walls[direction]:
                     dx, dy = DIRECTIONS[direction]
                     self.target = [x + dx, y + dy]
             else:
@@ -84,7 +81,7 @@ class Ghost:
                     dx, dy = DIRECTIONS[self.direction]
                     self.target = [x + dx, y + dy]
 
-        speed = 2
+        # speed = 2
         step = speed * dt
 
         remaining_x = self.target[0] - self.p_pos[0]
@@ -101,11 +98,15 @@ class Ghost:
             self.p_pos[1] += (self.target[1] - y) * step
             self.arrived = False
 
-    def initalize_pos(self):
+    def initialize_pos(self):
         self.pos = self.init_pos.copy()
         self.p_pos = self.init_pos.copy()
         self.target = self.init_pos.copy()
 
+    def respown(self, cur_time: float):
+        return self.eaten and cur_time - self.eaten_time >= 5
+
+        
 class Red(Ghost):
     def __init__(self, maze, maze_size):
         super().__init__(maze, maze_size)

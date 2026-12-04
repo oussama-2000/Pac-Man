@@ -39,8 +39,9 @@ class PacMan:
         self.next_direction = None
         self.arrived = True
         self.target = []
+        self.hearts = 0
 
-    def _move_pac_man(self, dt) -> None:
+    def _move_pac_man(self, dt: float, speed: float) -> None:
 
         if self.move:
 
@@ -68,7 +69,7 @@ class PacMan:
                 else:
                     self.target = x, y
 
-            speed = 5
+            # speed = 5
             step = speed * dt
 
             remaining_x = self.target[0] - self.p_pos[0]
@@ -85,7 +86,7 @@ class PacMan:
                 self.p_pos[1] += (self.target[1] - y) * step
                 self.arrived = False
 
-    def initalize_pos(self):
+    def initialize_pos(self):
         self.pos = self.init_pos.copy()
         self.p_pos = self.init_pos.copy()
         self.target = self.init_pos.copy()

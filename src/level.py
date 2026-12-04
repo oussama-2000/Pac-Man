@@ -4,7 +4,7 @@ import pygame
 import time
 
 class Level:
-    def __init__(self,level: int, seed, pac_gums_number, duration):
+    def __init__(self,level: int, seed, pac_gums_number, duration, pac_man_speed, ghosts_speed):
         self.maze_generator = MazeGenerator(
             size = (16 , 16),
             perfect = False,
@@ -16,21 +16,24 @@ class Level:
             self.maze_generator._width,
             self.maze_generator._height,
             pac_gums_number,
-            duration
+            duration,
+            pac_man_speed,
+            ghosts_speed
         )
 
         self.running = True
         self.state = None
 
 
-    def run(self, pre_level_score: int) -> int:
+    def run(self, pre_level_score: int, pre_level_hearts: int) -> int:
 
         self._maze.score = pre_level_score
+        self._maze.PACMAN.hearts = pre_level_hearts
+
 
         dt = 0
 
         start = time.time()
-
         while self.running:
             if self._maze.pac_gums_eaten:
                 self.state = "won"
@@ -49,10 +52,14 @@ class Level:
                 
             self._maze.window.fill((0, 0, 0))
             self._maze._draw()
-            self._maze._move(dt)
+            
+            if not self._maze._move(dt):
+                pygame.quit()
+                exit(0) 
+
             dt = self._maze._clock.tick(60) / 1000
 
-        return self._maze.score
+        return (self._maze.score, self._maze.PACMAN.hearts) 
         
 
 
