@@ -22,10 +22,13 @@ class Ghost:
         self.target = []
         self.direction = None
         self.arrived = False
-        self.run_away = False
+        self.edible = False
+        self.edible_time = 0
         self.eaten = False
-        self.eaten_time = 0
+        self.time_to_respawn = 0
 
+
+    
     def _bfs_next_direction(self, goal):
         """Return the direction name of the first step on the
         shortest path to goal, or None."""
@@ -103,14 +106,18 @@ class Ghost:
         self.p_pos = self.init_pos.copy()
         self.target = self.init_pos.copy()
 
-    def respown(self, cur_time: float):
-        return self.eaten and cur_time - self.eaten_time >= 5
+    def is_edible(self, cur_time: float):
+        return cur_time - self.edible_time < 10
+    
+    def can_respawn(self, cur_time: float):
+        return self.eaten and cur_time - self.time_to_respawn >= 5
 
         
 class Red(Ghost):
     def __init__(self, maze, maze_size):
         super().__init__(maze, maze_size)
         self.image = pygame.image.load("images/red_ghost.png")
+        self.edible_image = pygame.image.load("images/edible_red_ghost.png")
         self.init_pos = [0, 0]
         self.pos = self.init_pos.copy()
         self.p_pos = self.init_pos.copy()
@@ -122,6 +129,7 @@ class Blue(Ghost):
     def __init__(self, maze, maze_size):
         super().__init__(maze, maze_size)
         self.image = pygame.image.load("images/blue_ghost.png")
+        self.edible_image = pygame.image.load("images/edible_blue_ghost.png")
         self.init_pos = [self.maze_size[1] - 1, 0]
         self.pos = self.init_pos.copy()
         self.p_pos = self.init_pos.copy()
@@ -133,6 +141,7 @@ class Pink(Ghost):
     def __init__(self, maze, maze_size):
         super().__init__(maze, maze_size)
         self.image = pygame.image.load("images/pink_ghost.png")
+        self.edible_image = pygame.image.load("images/edible_pink_ghost.png")
         self.init_pos = [0, self.maze_size[0] - 1]
         self.pos = self.init_pos.copy()
         self.p_pos = self.init_pos.copy()
@@ -144,6 +153,7 @@ class Yellow(Ghost):
     def __init__(self, maze, maze_size):
         super().__init__(maze, maze_size)
         self.image = pygame.image.load("images/yellow_ghost.png")
+        self.edible_image = pygame.image.load("images/edible_yellow_ghost.png")
         self.init_pos = [self.maze_size[0] - 1, self.maze_size[1] - 1]
         self.pos = self.init_pos.copy()
         self.p_pos = self.init_pos.copy()

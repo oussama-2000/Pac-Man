@@ -30,7 +30,6 @@ class Level:
         self._maze.score = pre_level_score
         self._maze.PACMAN.hearts = pre_level_hearts
 
-
         dt = 0
 
         start = time.time()
@@ -47,15 +46,15 @@ class Level:
                 break
 
             if self._maze._hundle_events() == False:
-                pygame.quit()
-                exit(0)
+                self.state = "lost"
+                break
                 
             self._maze.window.fill((0, 0, 0))
             self._maze._draw()
             
             if not self._maze._move(dt):
-                pygame.quit()
-                exit(0) 
+                self.state = "lost"
+                break
 
             dt = self._maze._clock.tick(60) / 1000
 

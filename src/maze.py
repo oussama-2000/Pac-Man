@@ -159,7 +159,10 @@ class Maze:
                 ghost.p_pos[0] * Cell.size +  Cell.size / 4,
                 ghost.p_pos[1] * Cell.size +  Cell.size / 4
             )
-            self.window.blit(ghost.image, pos)
+            if ghost.edible:
+                self.window.blit(ghost.edible_image, pos)
+            else:
+                self.window.blit(ghost.image, pos)
 
     def _draw_pac_gums(self):
 
@@ -257,14 +260,31 @@ class Maze:
 
     def  _run_away(self):
         for ghost in self.GHOSTS:
-            ghost.run_away = True
+            ghost.edible = True
+            ghost.edible_time = time.time()
 
     def _initialize_poss(self) -> None:
         self.PACMAN.initialize_pos()
         for ghost in self.GHOSTS:
             ghost.initialize_pos()
 
+    def _all_pac_gums_eaten(self):
+        return not self.pac_gums_pos and not self.s_pac_gums_pos
+
+    def _respawn(self):
+        for ghost in self.DEAD_GHOSTS:
+            if ghost.can_respawn(time.time()):
+                ghost.eaten = False
+                ghost.edible = False
+                ghost.initialize_pos()
+                self.GHOSTS.append(ghost)
+                self.DEAD_GHOSTS.remove(ghost)
+
+
     def _move(self, dt) -> bool:
+        if not self.PACMAN.move:
+            return True
+        
         self.PACMAN._move_pac_man(dt, self.pac_man_speed)
 
         if self.PACMAN.pos in self.pac_gums_pos:
@@ -276,38 +296,32 @@ class Maze:
             self._run_away()
             return True
 
-        if not self.pac_gums_pos and not self.s_pac_gums_pos:
+        if self._all_pac_gums_eaten():
             self.pac_gums_eaten = True
             return True
+        
+        for ghost in self.GHOSTS:
+            if isinstance(ghost, Red):
+                ghost._move_ghost(dt, self.ghosts_speed, self.PACMAN.pos)
+            else:
+                ghost._move_ghost(dt, self.ghosts_speed)
 
-        if self.PACMAN.move:
-            for ghost in self.GHOSTS:
-                if isinstance(ghost, Red):
-                    ghost._move_ghost(dt, self.ghosts_speed, self.PACMAN.pos)
+            if ghost.pos == self.PACMAN.pos:
+                if ghost.edible:
+                    self._eat("ghost", ghost, 70)
+                    ghost.eaten = True
+                    ghost.time_to_respawn = time.time()
                 else:
-                    ghost._move_ghost(dt, self.ghosts_speed)
+                    self.PACMAN.hearts -= 1
+                    if not self.PACMAN.hearts:
+                        return False # pacman die
 
-                if ghost.pos == self.PACMAN.pos:
-                    if ghost.run_away:
-                        self._eat("ghost", ghost, 70)
-                        ghost.eaten = True
-                        ghost.eaten_time = time.time()
-                    else:
-                        self.PACMAN.hearts -= 1
-                        if not self.PACMAN.hearts:
-                            return False
+                    self._initialize_poss()
 
-                        self._initialize_poss()
+            if not ghost.is_edible(time.time()):
+                ghost.edible = False
 
-            for ghost in self.DEAD_GHOSTS:
-                if ghost.respown(time.time()):
-                    ghost.eaten = False
-                    ghost.run_away = False
-                    ghost.initialize_pos()
-                    self.GHOSTS.append(ghost)
-                    self.DEAD_GHOSTS.remove(ghost)
+        self._respawn()
 
         return True
-            
-
             
