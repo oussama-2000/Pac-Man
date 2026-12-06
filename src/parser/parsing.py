@@ -1,26 +1,29 @@
 import pygame
 from pathlib import Path
-from string import ascii_letters
+from string import ascii_letters, digits
 import json
 import os
 
 
-VALID = ascii_letters + "_ -"
+VALID = ascii_letters + digits + " "
 
 
 class Parser:
 
     def __init__(self):
         pygame.init()
-        self.display = pygame.display.set_mode((500, 500))
+        self.display = pygame.display.set_mode((1000, 1000))
         pygame.display.set_caption("Highscore parser")
+        self.bg_image = pygame.image.load("images/ENTERNAME.png").convert()
+        self.large_font = pygame.font.Font(None, 180)
 
     def highscore_parser(self, path, score):
         path = Path(path)
         name = ""
 
         if not path.exists():
-            print(f"[INFO] Provided File Not Found.\nCreating > {path.as_posix()} < ...")
+            print(f"[INFO] Provided File Not Found.\nCreating > "
+                  f"{path.as_posix()} < ...")
             path.touch()
 
         try:
@@ -41,40 +44,50 @@ class Parser:
                 content = file.read()
 
         running = True
-
+        stop = True
         while running:
             for event in pygame.event.get():
                 if event.type == pygame.QUIT:
+                    stop = False
                     running = False
 
                 if event.type == pygame.KEYDOWN:
                     if event.key == pygame.K_ESCAPE:
+                        stop = False
                         running = False
                     if event.key == pygame.K_RETURN:
+                        if len(name) <= 3:
+                            continue
                         running = False
-
                     elif event.key == pygame.K_BACKSPACE:
                         name = name[:-1]
-
-                    elif event.unicode in VALID:
+                    elif event.unicode and event.unicode in VALID \
+                            and len(name) < 10:
                         name += event.unicode
 
-        try:
-            json_data = json.loads(content) if content.strip() else {}
-            json_data.update({name: score})
-        except json.JSONDecodeError:
-            raise ValueError("Json File is Not Valid")
+            self.display.blit(self.bg_image, (0, 0))
+            text_surface = self.large_font.render(name.upper(), False,
+                                                  (255, 255, 0))
+            self.display.blit(text_surface, (30, 690))
+            pygame.display.flip()
 
-        highscores = sorted(json_data.items(),
-                          key=lambda x: x[1], reverse=True)[:10]
+        if stop:
+            final_name = name.strip() or "PLAYER"
+            json_data[final_name] = max(score, json_data.get(final_name, 0))
 
-        with open(path, 'w') as file:
-            json.dump(dict(highscores), file, indent=4)
+            highscores = sorted(json_data.items(),
+                                key=lambda x: x[1], reverse=True)[:10]
+
+            with open(path, 'w') as file:
+                json.dump(dict(highscores), file, indent=4)
+        else:
+            pass
 
         pygame.quit()
 
+
 try:
     parser = Parser()
-    parser.highscore_parser("highscores.json", 200000)
+    parser.highscore_parser("highscores.json", 10000000)
 except Exception as e:
     print(e)
