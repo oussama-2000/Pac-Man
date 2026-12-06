@@ -33,7 +33,7 @@ class Ghost:
 
         rows, cols = len(self._maze), len(self._maze[0])
         queue = deque([start])
-        came_from = {start: None}  # cell -> (previous_cell, direction_taken)
+        came_from = {start: None}
 
         while queue:
             cell = queue.popleft()
@@ -52,27 +52,50 @@ class Ghost:
         if goal not in came_from:
             return None
 
-        # walk back from the goal to the cell right after start
         cell = goal
         while came_from[cell][0] != start:
             cell = came_from[cell][0]
         return came_from[cell][1]
 
-    def _move_ghost(self, dt, goal) -> None:
+    def manhattan_flee(self, pac_pos):
+        x, y = self.pos
+        px, py = pac_pos
+        best_dir = None
+        best_distance = -1
+
+        for name, (dx, dy) in DIRECTIONS.items():
+            if not self._maze[y][x].walls[name]:
+                nx = x + dx
+                ny = y + dy
+
+                distance = abs(nx - px) + abs(ny - py)
+                if distance > best_distance:
+                    best_distance = distance
+                    best_dir = name
+
+        return best_dir
+
+    def _move_ghost(self, dt, goal, flee=False) -> None:
         x, y = self.pos
 
-        if goal:
-            if self.arrived:
+        if self.arrived:
+            if flee and goal:
+                direction = self.manhattan_flee(goal)
+                if direction is not None:
+                    self.direction = direction
+                    dx, dy = DIRECTIONS[direction]
+                    self.target = [x + dx, y + dy]
+                else:
+                    self.target = [x, y]
+            elif goal:
                 direction = self._bfs_next_direction(goal)
                 if direction is not None:
                     self.direction = direction
                     dx, dy = DIRECTIONS[direction]
                     self.target = [x + dx, y + dy]
                 else:
-                    self.target = [x, y]  # no path or already on the goal: stay put
-        else:
-            if self.arrived:
-
+                    self.target = [x, y]
+            else:
                 self.direction = random.choice(["left", "right", "top", "buttom"])
 
                 if not self._maze[y][x].walls[self.direction]:
