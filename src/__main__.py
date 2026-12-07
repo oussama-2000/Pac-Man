@@ -1,49 +1,25 @@
 
-# from src.game import Game
-# import pygame
-
-# pygame.init()
-# clock = pygame.time.Clock()
-# game = Game()
-
-# option = "game"
-
-
-# dt = 0
-# while True:
-
-
-#     if not game.play(dt):
-#         break
-
-#     pygame.display.flip()
-    
-#     dt = clock.tick(60) / 1000
-
-
-
-# pygame.quit()
 
 
 import pygame
 from pygame import Surface
-from src.game import Game
-from .cell import Cell
-from .wall import Wall
+# from src.highscores import HighScores
+from .game import Game
+
 
 class MlxGraphics:
     def __init__(self):
-        self.width: int = 16 
-        self.height: int = 16
+        self.width: int = 16 * 80 + 12
+        self.height: int = 16 * 80 + 12 + 100
         pygame.init()
         self.screen: Surface = pygame.display.set_mode(
-            (self.width * Cell.size + Wall.width,
-             self.height * Cell.size + Wall.width + 100)
+            (self.width, self.height)
             )
         pygame.display.set_caption("PAC-MAN")
         self.clock = pygame.time.Clock()
         self.regular_font = pygame.font.Font(None, 28)
         self.larger_font = pygame.font.Font(None, 56)
+
 
     def clear(self, color: tuple[int, int, int]):
         self.screen.fill(color)
@@ -66,9 +42,9 @@ class MlxGraphics:
 
     def present(self, fps: int = 60):
         pygame.display.flip()
-        return self.clock.tick(fps) / 1000
+        self.clock.tick(fps)
 
-    def pull_events(self):
+    def poll_events(self):
         return pygame.event.get()
 
     def destroy(self):
@@ -90,12 +66,11 @@ class MainMenu:
         self.running = True
         self.ins = False
 
-
-    def highscores_list(self, path: str):
-        return self.highscore.highscores_handle(path)
+    # def highscores_list(self, path: str):
+    #     return self.highscore.highscores_handle(path)
 
     def handle_events(self, dt):
-        for event in self.gfx.pull_events():
+        for event in self.gfx.poll_events():
             if event.type == pygame.QUIT:
                 self.running = False
             elif event.type == pygame.KEYDOWN:
@@ -124,14 +99,6 @@ class MainMenu:
 
         elif self.selected_index == 0:
             self.ins = True
-            # self.gfx.show_image("images/start_game.png")
-            # display = Maze(self.gfx.generator.maze,
-            #                self.gfx.generator._width,
-            #                self.gfx.generator._height)
-            # if display.splinta is False:
-            #     display.run()
-            # else:
-            #     self.ins = False
             self.game.play(dt)
 
         elif self.selected_index == 1:
@@ -175,6 +142,7 @@ class MainMenu:
 gfx = MlxGraphics()
 menu = MainMenu(gfx=gfx)
 dt = 0
+
 try:
     while menu.running:
         if menu.ins is False:

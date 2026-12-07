@@ -11,13 +11,14 @@ DIRECTIONS = {
     "right": (1, 0),
     "left": (-1, 0),
     "top": (0, -1),
-    "buttom": (0, 1),
+    "bottom": (0, 1),
 }
 
 
 class Maze:
 
-    def __init__(self,window, level: int, maze_grid: List[List[int]], width: int, heigth: int, pacgums_number: int, duration: int, pac_man_speed: float, ghosts_speed: float):
+    def __init__(self, window, level: int, maze_grid: List[List[int]], width: int, heigth: int, pacgums_number: int, duration: int, pac_man_speed: float, ghosts_speed: float):
+        self.window = window
         self.level = level
         self._maze = maze_grid
         self._width = width
@@ -50,12 +51,7 @@ class Maze:
         pygame.font.init()
         self.font = pygame.font.Font(None, 40)
         self._clock = pygame.time.Clock()
-        # self.window = pygame.display.set_mode(
-        #     (self._heigth * Cell.size + Wall.width,
-        #      self._width * Cell.size + Wall.width + 100)
-        #     )
-        self.window = window
-        
+
         self._build_maze()
         self._define_super_pac_gums_pos()
         self._define_pac_gums_pos()
@@ -119,7 +115,7 @@ class Maze:
                         Wall.hor_wall,
                         (x * Cell.size , (y + 1) * Cell.size)
                     )
-                    cell.walls["buttom"] = True
+                    cell.walls["bottom"] = True
         
     def _draw_42_cells(self)-> None:
 
@@ -151,7 +147,7 @@ class Maze:
             self.PACMAN.next_direction = "top"
 
         if key == pygame.K_DOWN:
-            self.PACMAN.next_direction = "buttom"
+            self.PACMAN.next_direction = "bottom"
 
     def _draw_ghosts(self):
         

@@ -5,7 +5,7 @@ DIRECTIONS = {
     "right": (1, 0),
     "left": (-1, 0),
     "top": (0, -1),
-    "buttom": (0, 1),
+    "bottom": (0, 1),
 }
 
 class PacMan:
@@ -16,18 +16,18 @@ class PacMan:
         left_image = pygame.image.load("images/pac_man/left.png")
         right_image = pygame.image.load("images/pac_man/right.png")
         top_image = pygame.image.load("images/pac_man/top.png")
-        buttom_image = pygame.image.load("images/pac_man/buttom.png")
+        bottom_image = pygame.image.load("images/pac_man/bottom.png")
 
         left_pacman_image = pygame.transform.scale(left_image, (Cell.size - 20, Cell.size - 20))
         right_pacman_image = pygame.transform.scale(right_image, (Cell.size - 20, Cell.size - 20))
         top_pacman_image = pygame.transform.scale(top_image, (Cell.size - 20, Cell.size - 20))
-        buttom_pacman_image = pygame.transform.scale(buttom_image, (Cell.size - 20, Cell.size - 20))
+        bottom_pacman_image = pygame.transform.scale(bottom_image, (Cell.size - 20, Cell.size - 20))
 
         self.images = {
             "left": left_pacman_image,
             "right": right_pacman_image,
             "top": top_pacman_image,
-            "buttom": buttom_pacman_image,
+            "bottom": bottom_pacman_image,
         }
 
         self.init_pos = [7, 8]

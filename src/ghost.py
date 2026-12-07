@@ -7,7 +7,7 @@ DIRECTIONS = {
     "right": (1, 0),
     "left": (-1, 0),
     "top": (0, -1),
-    "buttom": (0, 1),
+    "bottom": (0, 1),
 }
 
 
@@ -78,7 +78,7 @@ class Ghost:
                     dx, dy = DIRECTIONS[direction]
                     self.target = [x + dx, y + dy]
             else:
-                self.direction = random.choice(["left", "right", "top", "buttom"])
+                self.direction = random.choice(["left", "right", "top", "bottom"])
 
                 if not self._maze[y][x].walls[self.direction]:
                     dx, dy = DIRECTIONS[self.direction]
