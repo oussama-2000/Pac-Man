@@ -169,10 +169,10 @@ class Maze:
             )
             self.window.blit(self.s_pac_gum_image, pos)
 
-    def _draw_hud(self, hearts: int):
-        for i in range(hearts):
-            print(i)
-            self.window.blit(self.lives_image, (0, i + 10))
+    # def _draw_hud(self, hearts: int):
+    #     for i in range(hearts):
+    #         print(i)
+    #         self.window.blit(self.lives_image, (0, i + 10))
 
     def _hundle_events(self) -> bool:
         for event in pygame.event.get():
@@ -192,7 +192,7 @@ class Maze:
         self._draw_super_pac_gums()
         self._draw_pac_man()
         self._draw_ghosts()
-        self._draw_hud(15)
+        # self._draw_hud(15)
         pygame.display.flip()
 
     def _move(self, dt) -> None:

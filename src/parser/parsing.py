@@ -12,9 +12,9 @@ class Parser:
 
     def __init__(self):
         pygame.init()
-        self.display = pygame.display.set_mode((1000, 1000))
+        self.display = pygame.display.set_mode((1292, 1392))
         pygame.display.set_caption("Highscore parser")
-        self.bg_image = pygame.image.load("images/ENTERNAME.png").convert()
+        self.bg_image = pygame.image.load("images/2ENTERNAME.png").convert()
         self.large_font = pygame.font.Font(None, 180)
 
     def highscore_parser(self, path, score):
@@ -68,7 +68,7 @@ class Parser:
             self.display.blit(self.bg_image, (0, 0))
             text_surface = self.large_font.render(name.upper(), False,
                                                   (255, 255, 0))
-            self.display.blit(text_surface, (30, 690))
+            self.display.blit(text_surface, (80, 960))
             pygame.display.flip()
 
         if stop:
