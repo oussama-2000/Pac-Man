@@ -17,7 +17,7 @@ DIRECTIONS = {
 
 class Maze:
 
-    def __init__(self,level: int, maze_grid: List[List[int]], width: int, heigth: int, pacgums_number: int, duration: int, pac_man_speed: float, ghosts_speed: float):
+    def __init__(self,window, level: int, maze_grid: List[List[int]], width: int, heigth: int, pacgums_number: int, duration: int, pac_man_speed: float, ghosts_speed: float):
         self.level = level
         self._maze = maze_grid
         self._width = width
@@ -50,10 +50,11 @@ class Maze:
         pygame.font.init()
         self.font = pygame.font.Font(None, 40)
         self._clock = pygame.time.Clock()
-        self.window = pygame.display.set_mode(
-            (self._heigth * Cell.size + Wall.width,
-             self._width * Cell.size + Wall.width + 100)
-            )
+        # self.window = pygame.display.set_mode(
+        #     (self._heigth * Cell.size + Wall.width,
+        #      self._width * Cell.size + Wall.width + 100)
+        #     )
+        self.window = window
         
         self._build_maze()
         self._define_super_pac_gums_pos()
@@ -221,7 +222,8 @@ class Maze:
     def _hundle_events(self) -> bool:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
-                return False
+                pygame.quit()
+                exit(0)
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_SPACE:
                     if self.PACMAN.move:
@@ -231,7 +233,6 @@ class Maze:
                 else:
                     self.PACMAN.move = True
                     self._guid_pacman(event.key)      
-        return True
 
     def _draw(self)-> None:
         self._draw_walls()
@@ -244,7 +245,6 @@ class Maze:
         self._draw_score()
         self._draw_level()
         self._draw_time()
-        pygame.display.flip()
 
     def _eat(self, type: str, item: tuple, points: int):
         if type == "pac_gum":
@@ -289,12 +289,10 @@ class Maze:
 
         if self.PACMAN.pos in self.pac_gums_pos:
             self._eat("pac_gum", self.PACMAN.pos, 10)
-            return True # solves the double score increment
 
         if self.PACMAN.pos in self.s_pac_gums_pos:
             self._eat("super_pac_gum", self.PACMAN.pos, 30)
             self._run_away()
-            return True
 
         if self._all_pac_gums_eaten():
             self.pac_gums_eaten = True
