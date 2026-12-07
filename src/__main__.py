@@ -1,7 +1,7 @@
 import pygame
 from pygame import Surface
 from src.highscores import HighScores
-# from .game import Game
+from .game import Game
 
 
 class MlxGraphics:
@@ -11,7 +11,7 @@ class MlxGraphics:
         pygame.init()
         self.screen: Surface = pygame.display.set_mode(
             (self.width, self.height)
-            )
+        )
         pygame.display.set_caption("PAC-MAN")
         self.clock = pygame.time.Clock()
         self.regular_font = pygame.font.Font(None, 28)
@@ -31,18 +31,15 @@ class MlxGraphics:
     def draw_text_centered(self, text: str, y: int,
                            color: tuple[int, int, int], x,
                            large=False) -> None:
-
         active_font = self.larger_font if large else self.regular_font
         text_surface = active_font.render(text, False, color)
         if x < 0:
             x = (self.width - text_surface.get_width()) // 2
-        else:
-            x = x
         self.screen.blit(text_surface, (x, y))
 
-    def present(self, fps: int = 60):
+    def present(self, fps: int = 60) -> float:
         pygame.display.flip()
-        self.clock.tick(fps)
+        return self.clock.tick(fps) / 1000.0
 
     def poll_events(self):
         return pygame.event.get()
@@ -55,7 +52,7 @@ class MainMenu:
     def __init__(self, gfx: MlxGraphics):
         self.gfx = gfx
         self.highscore = HighScores()
-        # self.game = Game(self.gfx.screen)
+        self.game = None
         self.options = [
             "Start Game",
             "Highscores",
@@ -64,45 +61,48 @@ class MainMenu:
         ]
         self.selected_index = 0
         self.running = True
-        self.ins = False
+        self.state = "MENU"
 
     def highscores_list(self, path: str):
         return self.highscore.highscores_handle(path)
 
-    def handle_events(self, dt):
+    def handle_events(self):
+        if self.state == "GAME":
+            return
+
         for event in self.gfx.poll_events():
             if event.type == pygame.QUIT:
                 self.running = False
             elif event.type == pygame.KEYDOWN:
-                if self.ins is False:
-                    self._handle_menu_key(event.key, dt)
-                else:
+                if self.state == "MENU":
+                    self._handle_menu_key(event.key)
+                elif self.state == "SUBSCREEN":
                     self._handle_subscreen_key(event.key)
 
-    def _handle_menu_key(self, key: int, dt):
+    def _handle_menu_key(self, key: int):
         if key == pygame.K_UP:
             self.selected_index = (self.selected_index - 1) % len(self.options)
         elif key == pygame.K_DOWN:
             self.selected_index = (self.selected_index + 1) % len(self.options)
         elif key == pygame.K_RETURN or key == pygame.K_SPACE:
-            self._select_option(dt)
+            self._select_option()
         elif key == pygame.K_ESCAPE:
             self.running = False
 
-    def _select_option(self, dt):
+    def _select_option(self):
         if self.selected_index == 3:
             self.running = False
 
         elif self.selected_index == 2:
-            self.ins = True
+            self.state = "SUBSCREEN"
             self.gfx.show_image("images/biginstructions.png")
 
         elif self.selected_index == 0:
-            self.ins = True
-            # self.game.play(dt)
+            self.game = Game(self.gfx.screen)
+            self.state = "GAME"
 
         elif self.selected_index == 1:
-            self.ins = True
+            self.state = "SUBSCREEN"
             self.gfx.show_image("images/bighighscores.png")
             results = self.highscores_list("highscores.json")
 
@@ -121,7 +121,7 @@ class MainMenu:
 
     def _handle_subscreen_key(self, key: int):
         if key == pygame.K_ESCAPE or key == pygame.K_BACKSPACE:
-            self.ins = False
+            self.state = "MENU"
 
     def render(self):
         self.gfx.draw_background()
@@ -143,13 +143,20 @@ class MainMenu:
 
 gfx = MlxGraphics()
 menu = MainMenu(gfx=gfx)
-dt = 0
+dt = 0.0
 
 try:
     while menu.running:
-        if menu.ins is False:
+        if menu.state == "MENU":
             menu.render()
-        menu.handle_events(dt)
+            menu.handle_events()
+        elif menu.state == "SUBSCREEN":
+            menu.handle_events()
+        elif menu.state == "GAME":
+            still_playing = menu.game.play(dt)
+            if still_playing is False:
+                menu.state = "MENU"
+
         dt = gfx.present(60)
 
     gfx.destroy()

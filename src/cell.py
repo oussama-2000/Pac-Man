@@ -7,7 +7,7 @@ class Cell:
     def __init__(self): 
         self.walls = {
             "top": False,
-            "buttom": False,
+            "bottom": False,
             "left": False,
             "right": False
         }
