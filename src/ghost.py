@@ -13,7 +13,7 @@ DIRECTIONS = {
 
 class Ghost:
     def __init__(self, maze, maze_size):
-        self._maze = maze
+        self.maze = maze
         self.maze_size = maze_size
         self.image = None
         self.init_pos = []
@@ -27,7 +27,23 @@ class Ghost:
         self.eaten = False
         self.time_to_respawn = 0
 
+    def manhattan_flee(self, pac_pos):
+        x, y = self.pos
+        px, py = pac_pos
+        best_dir = None
+        best_distance = -1
 
+        for name, (dx, dy) in DIRECTIONS.items():
+            if not self.maze[y][x].walls[name]:
+                nx = x + dx
+                ny = y + dy
+
+                distance = abs(nx - px) + abs(ny - py)
+                if distance > best_distance:
+                    best_distance = distance
+                    best_dir = name
+
+        return best_dir
     
     def _bfs_next_direction(self, goal):
         """Return the direction name of the first step on the
@@ -37,7 +53,7 @@ class Ghost:
         if start == goal:
             return None
 
-        rows, cols = len(self._maze), len(self._maze[0])
+        rows, cols = len(self.maze), len(self.maze[0])
         queue = deque([start])
         came_from = {start: None}  # cell -> (previous_cell, direction_taken)
 
@@ -47,7 +63,7 @@ class Ghost:
                 break
             cx, cy = cell
             for name, (dx, dy) in DIRECTIONS.items():
-                if self._maze[cy][cx].walls[name]:
+                if self.maze[cy][cx].walls[name]:
                     continue
                 nxt = (cx + dx, cy + dy)
                 if not (0 <= nxt[0] < cols and 0 <= nxt[1] < rows) or nxt in came_from:
@@ -64,23 +80,31 @@ class Ghost:
             cell = came_from[cell][0]
         return came_from[cell][1]
 
-    def _move_ghost(self, dt: int, speed: float, goal=None) -> None:
+    def move_ghost(self, dt: int, speed: float, goal=None) -> None:
         
         x, y = self.pos
 
         if self.arrived:
-
-            if goal:
-                
-                direction = self._bfs_next_direction(goal)
-                    
-                if direction and not self._maze[y][x].walls[direction]:
+            if self.edible and goal:
+                direction = self.manhattan_flee(goal)
+                if direction is not None:
+                    self.direction = direction
                     dx, dy = DIRECTIONS[direction]
                     self.target = [x + dx, y + dy]
+                else:
+                    self.target = [x, y]
+            elif goal:
+                direction = self._bfs_next_direction(goal)
+                if direction is not None:
+                    self.direction = direction
+                    dx, dy = DIRECTIONS[direction]
+                    self.target = [x + dx, y + dy]
+                else:
+                    self.target = [x, y]
             else:
                 self.direction = random.choice(["left", "right", "top", "bottom"])
 
-                if not self._maze[y][x].walls[self.direction]:
+                if not self.maze[y][x].walls[self.direction]:
                     dx, dy = DIRECTIONS[self.direction]
                     self.target = [x + dx, y + dy]
 

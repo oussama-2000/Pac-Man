@@ -50,7 +50,7 @@ class Level:
 
         self._update_state()
 
-        self._maze._hundle_events()
+        self._maze.hundle_events()
 
 
         if not self._maze._move(dt):

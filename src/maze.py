@@ -20,7 +20,7 @@ class Maze:
     def __init__(self, window, level: int, maze_grid: List[List[int]], width: int, heigth: int, pacgums_number: int, duration: int, pac_man_speed: float, ghosts_speed: float):
         self.window = window
         self.level = level
-        self._maze = maze_grid
+        self.maze = maze_grid
         self._width = width
         self._heigth = heigth
         self.pac_gums_number = pacgums_number
@@ -29,12 +29,12 @@ class Maze:
         self.ghosts_speed = ghosts_speed
         self.size = (width, heigth)
 
-        self.PACMAN = PacMan(self._maze)
+        self.PACMAN = PacMan(self.maze)
         self.GHOSTS = [
-            Red(self._maze, self.size),
-            Blue(self._maze, self.size),
-            Pink(self._maze, self.size),
-            Yellow(self._maze, self.size)
+            Red(self.maze, self.size),
+            Blue(self.maze, self.size),
+            Pink(self.maze, self.size),
+            Yellow(self.maze, self.size)
             ]
         self.DEAD_GHOSTS = []
         
@@ -61,15 +61,15 @@ class Maze:
         for y in range(self._heigth):
             for x in range(self._width):
                 cell = Cell()
-                cell.value = self._maze[y][x]
-                self._maze[y][x] = cell
+                cell.value = self.maze[y][x]
+                self.maze[y][x] = cell
 
     def _define_pac_gums_pos(self):
         p = 0
         while p <= self.pac_gums_number:
             x = random.randint(0, self._width - 1)
             y = random.randint(0, self._heigth - 1)
-            if self._maze[y][x].value == 15 or [x, y] in self.s_pac_gums_pos:
+            if self.maze[y][x].value == 15 or [x, y] in self.s_pac_gums_pos:
                 continue
             self.pac_gums_pos.append([x, y])
             p += 1
@@ -87,30 +87,30 @@ class Maze:
     def _draw_walls(self):
         for y in range(self._heigth):
             for x in range(self._width):
-                cell = self._maze[y][x]
+                cell = self.maze[y][x]
 
-                if cell.value & Wall.north:
+                if cell.value & Wall.top:
                     self.window.blit(
                         Wall.hor_wall,
                         (x * Cell.size, y * Cell.size)
                     )
                     cell.walls["top"] = True
                     
-                if cell.value & Wall.west:
+                if cell.value & Wall.left:
                     self.window.blit(
                         Wall.ver_wall,
                         (x * Cell.size, y * Cell.size)
                     )
                     cell.walls["left"] = True
 
-                if cell.value & Wall.east:
+                if cell.value & Wall.right:
                     self.window.blit(
                         Wall.ver_wall,
                         ((x + 1) * Cell.size , y * Cell.size)
                     )
                     cell.walls["right"] = True
 
-                if cell.value & Wall.sougth:
+                if cell.value & Wall.bottom:
                     self.window.blit(
                         Wall.hor_wall,
                         (x * Cell.size , (y + 1) * Cell.size)
@@ -125,7 +125,7 @@ class Maze:
                     x * Cell.size,
                     y * Cell.size,
                 )
-                if self._maze[y][x].value == 15:
+                if self.maze[y][x].value == 15:
                     self.window.blit(Cell.image, pos)     
 
     def _draw_pac_man(self):
@@ -215,13 +215,14 @@ class Maze:
         )
         self.window.blit(level, pos)
 
-    def _hundle_events(self) -> bool:
+    def hundle_events(self) -> bool:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 pygame.quit()
                 exit(0)
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_SPACE:
+                    
                     if self.PACMAN.move:
                         self.PACMAN.move = False
                     else:
@@ -281,7 +282,7 @@ class Maze:
         if not self.PACMAN.move:
             return True
         
-        self.PACMAN._move_pac_man(dt, self.pac_man_speed)
+        self.PACMAN.move_pac_man(dt, self.pac_man_speed)
 
         if self.PACMAN.pos in self.pac_gums_pos:
             self._eat("pac_gum", self.PACMAN.pos, 10)
@@ -296,9 +297,9 @@ class Maze:
         
         for ghost in self.GHOSTS:
             if isinstance(ghost, Red):
-                ghost._move_ghost(dt, self.ghosts_speed, self.PACMAN.pos)
+                ghost.move_ghost(dt, self.ghosts_speed, self.PACMAN.pos)
             else:
-                ghost._move_ghost(dt, self.ghosts_speed)
+                ghost.move_ghost(dt, self.ghosts_speed)
 
             if ghost.pos == self.PACMAN.pos:
                 if ghost.edible:

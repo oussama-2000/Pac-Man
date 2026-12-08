@@ -1,5 +1,3 @@
-
-# from .levels import levels
 from .level import Level
 
 
@@ -27,31 +25,24 @@ class Game:
                 duration=90,
                 pac_man_speed= 5,
                 ghosts_speed = 3,
-                ),
-            Level(
-                self.window,
-                level = 3,
-                seed = 0,
-                pac_gums_number = 14,
-                duration=90,
-                pac_man_speed= 5.5,
-                ghosts_speed = 3.3,
                 )
+            
         ]
 
-    def play(self, dt) -> bool:
-
+    def play(self, dt) -> tuple[str, int]:
+        if self.level == 1:
+            return ("successed", self.score)
+        
         curr_level = self.levels[self.level]
-
         level_info = curr_level.run(self.score, self.hearts, dt)
 
         self.score = level_info["score"]
         self.hearts = level_info["hearts"]
 
         if curr_level.state == "lost":
-            return False
+            return ("failed", self.score)
 
         if curr_level.state == "won":
             self.level += 1
 
-        return True
+        return ("playing", self.score)

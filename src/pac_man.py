@@ -11,23 +11,18 @@ DIRECTIONS = {
 class PacMan:
     def __init__(self, maze):
         
-        self._maze = maze
+        self.maze = maze
 
-        left_image = pygame.image.load("images/pac_man/left.png")
-        right_image = pygame.image.load("images/pac_man/right.png")
-        top_image = pygame.image.load("images/pac_man/top.png")
-        bottom_image = pygame.image.load("images/pac_man/bottom.png")
-
-        left_pacman_image = pygame.transform.scale(left_image, (Cell.size - 20, Cell.size - 20))
-        right_pacman_image = pygame.transform.scale(right_image, (Cell.size - 20, Cell.size - 20))
-        top_pacman_image = pygame.transform.scale(top_image, (Cell.size - 20, Cell.size - 20))
-        bottom_pacman_image = pygame.transform.scale(bottom_image, (Cell.size - 20, Cell.size - 20))
+        _left_image = pygame.image.load("images/pac_man/left.png")
+        _right_image = pygame.image.load("images/pac_man/right.png")
+        _top_image = pygame.image.load("images/pac_man/top.png")
+        _bottom_image = pygame.image.load("images/pac_man/bottom.png")
 
         self.images = {
-            "left": left_pacman_image,
-            "right": right_pacman_image,
-            "top": top_pacman_image,
-            "bottom": bottom_pacman_image,
+            "left": _left_image,
+            "right": _right_image,
+            "top": _top_image,
+            "bottom": _bottom_image,
         }
 
         self.init_pos = [7, 8]
@@ -41,7 +36,7 @@ class PacMan:
         self.target = []
         self.hearts = 0
 
-    def _move_pac_man(self, dt: float, speed: float) -> None:
+    def move_pac_man(self, dt: float, speed: float) -> None:
 
         if self.move:
 
@@ -52,7 +47,7 @@ class PacMan:
                 next_direction = self.next_direction
 
 
-                if next_direction and not self._maze[y][x].walls[next_direction]:
+                if next_direction and not self.maze[y][x].walls[next_direction]:
                     dx, dy = DIRECTIONS[next_direction]
                     target_x = x + dx
                     target_y = y + dy
@@ -60,7 +55,7 @@ class PacMan:
                     self.target = target_x, target_y
                     self.direction = self.next_direction
 
-                elif not self._maze[y][x].walls[direction]:
+                elif not self.maze[y][x].walls[direction]:
                     dx, dy = DIRECTIONS[direction]
                     target_x = x + dx
                     target_y = y + dy
@@ -69,7 +64,6 @@ class PacMan:
                 else:
                     self.target = x, y
 
-            # speed = 5
             step = speed * dt
 
             remaining_x = self.target[0] - self.p_pos[0]
