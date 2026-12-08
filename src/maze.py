@@ -17,7 +17,9 @@ DIRECTIONS = {
 
 class Maze:
 
-    def __init__(self, window, level: int, maze_grid: List[List[int]], width: int, heigth: int, pacgums_number: int, duration: int, pac_man_speed: float, ghosts_speed: float):
+    def __init__(self, window, level: int, maze_grid: List[List[int]],
+                 width: int, heigth: int, pacgums_number: int, duration: int,
+                 pac_man_speed: float, ghosts_speed: float):
         self.window = window
         self.level = level
         self.maze = maze_grid
@@ -37,7 +39,7 @@ class Maze:
             Yellow(self.maze, self.size)
             ]
         self.DEAD_GHOSTS = []
-        
+
         self.pac_gums_pos = []
         self.s_pac_gums_pos = []
         self.pac_gum_image = pygame.image.load("images/pacgum.png")
@@ -55,7 +57,6 @@ class Maze:
         self._build_maze()
         self._define_super_pac_gums_pos()
         self._define_pac_gums_pos()
-
 
     def _build_maze(self):
         for y in range(self._heigth):
@@ -83,7 +84,7 @@ class Maze:
         ]
         for pos in poss:
             self.s_pac_gums_pos.append(pos)
-        
+
     def _draw_walls(self):
         for y in range(self._heigth):
             for x in range(self._width):
@@ -95,7 +96,7 @@ class Maze:
                         (x * Cell.size, y * Cell.size)
                     )
                     cell.walls["top"] = True
-                    
+
                 if cell.value & Wall.left:
                     self.window.blit(
                         Wall.ver_wall,
@@ -106,18 +107,18 @@ class Maze:
                 if cell.value & Wall.right:
                     self.window.blit(
                         Wall.ver_wall,
-                        ((x + 1) * Cell.size , y * Cell.size)
+                        ((x + 1) * Cell.size, y * Cell.size)
                     )
                     cell.walls["right"] = True
 
                 if cell.value & Wall.bottom:
                     self.window.blit(
                         Wall.hor_wall,
-                        (x * Cell.size , (y + 1) * Cell.size)
+                        (x * Cell.size, (y + 1) * Cell.size)
                     )
                     cell.walls["bottom"] = True
-        
-    def _draw_42_cells(self)-> None:
+
+    def _draw_42_cells(self) -> None:
 
         for y in range(self._heigth):
             for x in range(self._width):
@@ -150,11 +151,11 @@ class Maze:
             self.PACMAN.next_direction = "bottom"
 
     def _draw_ghosts(self):
-        
+
         for ghost in self.GHOSTS:
             pos = (
-                ghost.p_pos[0] * Cell.size +  Cell.size / 4,
-                ghost.p_pos[1] * Cell.size +  Cell.size / 4
+                ghost.p_pos[0] * Cell.size + Cell.size / 4,
+                ghost.p_pos[1] * Cell.size + Cell.size / 4
             )
             if ghost.edible:
                 self.window.blit(ghost.edible_image, pos)
@@ -191,16 +192,19 @@ class Maze:
             margin += 0.5
 
     def _draw_time(self):
-            spent_time = self.font.render(f"Time: {int(self.spent_time)} / {self.duration} s", True, (255, 255, 255))
+        spent_time = self.font.render(f"Time: {int(self.spent_time)} / "
+                                      f"{self.duration} s", True, (255, 255,
+                                                                   255))
 
-            pos = (
-                Cell.size * 2,
-                self._heigth * (Cell.size + 2) 
-            )
-            self.window.blit(spent_time, pos)
+        pos = (
+            Cell.size * 2,
+            self._heigth * (Cell.size + 2)
+        )
+        self.window.blit(spent_time, pos)
 
     def _draw_score(self):
-        score = self.font.render(f"Score: {str(self.score)}", True, (255, 255, 255))
+        score = self.font.render(f"Score: {str(self.score)}", True, (255, 255,
+                                                                     255))
         pos = (
             Cell.size * 5,
             self._heigth * (Cell.size + 2)
@@ -208,7 +212,8 @@ class Maze:
         self.window.blit(score, pos)
 
     def _draw_level(self):
-        level = self.font.render(f"Level: {self.level} / 10", True, (255, 255, 255))
+        level = self.font.render(f"Level: {self.level} / 10", True, (255, 255,
+                                                                     255))
         pos = (
             Cell.size * 8,
             self._heigth * (Cell.size + 2)
@@ -222,16 +227,16 @@ class Maze:
                 exit(0)
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_SPACE:
-                    
+
                     if self.PACMAN.move:
                         self.PACMAN.move = False
                     else:
                         self.PACMAN.move = True
                 else:
                     self.PACMAN.move = True
-                    self._guid_pacman(event.key)      
+                    self._guid_pacman(event.key)
 
-    def _draw(self)-> None:
+    def _draw(self) -> None:
         self._draw_walls()
         self._draw_42_cells()
         self._draw_pac_gums()
@@ -255,7 +260,7 @@ class Maze:
             self.DEAD_GHOSTS.append(item)
             self.score += points
 
-    def  _run_away(self):
+    def _run_away(self):
         for ghost in self.GHOSTS:
             ghost.edible = True
             ghost.edible_time = time.time()
@@ -277,11 +282,10 @@ class Maze:
                 self.GHOSTS.append(ghost)
                 self.DEAD_GHOSTS.remove(ghost)
 
-
     def _move(self, dt) -> bool:
         if not self.PACMAN.move:
             return True
-        
+
         self.PACMAN.move_pac_man(dt, self.pac_man_speed)
 
         if self.PACMAN.pos in self.pac_gums_pos:
@@ -294,7 +298,7 @@ class Maze:
         if self._all_pac_gums_eaten():
             self.pac_gums_eaten = True
             return True
-        
+
         for ghost in self.GHOSTS:
             if isinstance(ghost, Red):
                 ghost.move_ghost(dt, self.ghosts_speed, self.PACMAN.pos)
@@ -309,7 +313,7 @@ class Maze:
                 else:
                     self.PACMAN.hearts -= 1
                     if not self.PACMAN.hearts:
-                        return False # pacman die
+                        return False  # pacman die
 
                     self._initialize_poss()
 
@@ -319,4 +323,3 @@ class Maze:
         self._respawn()
 
         return True
-            

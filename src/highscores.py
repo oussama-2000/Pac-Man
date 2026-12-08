@@ -45,5 +45,3 @@ class HighScores:
             results.append((player, score))
 
         return results
-
-    

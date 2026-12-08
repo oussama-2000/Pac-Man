@@ -1,5 +1,6 @@
 import pygame
-from .cell import Cell
+# from .cell import Cell
+
 
 DIRECTIONS = {
     "right": (1, 0),
@@ -8,9 +9,10 @@ DIRECTIONS = {
     "bottom": (0, 1),
 }
 
+
 class PacMan:
     def __init__(self, maze):
-        
+
         self.maze = maze
 
         _left_image = pygame.image.load("images/pac_man/left.png")
@@ -46,8 +48,8 @@ class PacMan:
                 direction = self.direction
                 next_direction = self.next_direction
 
-
-                if next_direction and not self.maze[y][x].walls[next_direction]:
+                if next_direction and \
+                        not self.maze[y][x].walls[next_direction]:
                     dx, dy = DIRECTIONS[next_direction]
                     target_x = x + dx
                     target_y = y + dy
@@ -85,4 +87,3 @@ class PacMan:
         self.p_pos = self.init_pos.copy()
         self.target = self.init_pos.copy()
         self.move = False
-

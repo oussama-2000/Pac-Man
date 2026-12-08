@@ -1,9 +1,11 @@
 import pygame
-from .cell import Cell
+# from .cell import Cell
+from pygame import Surface
 import random
+from typing import Dict, Tuple, List
 from collections import deque
 
-DIRECTIONS = {
+DIRECTIONS: Dict[str, Tuple] = {
     "right": (1, 0),
     "left": (-1, 0),
     "top": (0, -1),
@@ -12,22 +14,23 @@ DIRECTIONS = {
 
 
 class Ghost:
-    def __init__(self, maze, maze_size):
+    def __init__(self, maze: List[List[int]],
+                 maze_size: Tuple[int, int]) -> None:
         self.maze = maze
         self.maze_size = maze_size
         self.image = None
-        self.init_pos = []
-        self.pos = []
-        self.p_pos = []
-        self.target = []
-        self.direction = None
-        self.arrived = False
-        self.edible = False
-        self.edible_time = 0
-        self.eaten = False
-        self.time_to_respawn = 0
+        self.init_pos: List[int] = []
+        self.pos: List[int] = []
+        self.p_pos: List[int] = []
+        self.target: List[int] = []
+        self.direction: str = None
+        self.arrived: bool = False
+        self.edible: bool = False
+        self.edible_time: int = 0
+        self.eaten: bool = False
+        self.time_to_respawn: int = 0
 
-    def manhattan_flee(self, pac_pos):
+    def manhattan_flee(self, pac_pos: Tuple[int, int]) -> str:
         x, y = self.pos
         px, py = pac_pos
         best_dir = None
@@ -44,12 +47,12 @@ class Ghost:
                     best_dir = name
 
         return best_dir
-    
-    def _bfs_next_direction(self, goal):
+
+    def _bfs_next_direction(self, goal: List[int]) -> None | str:
         """Return the direction name of the first step on the
         shortest path to goal, or None."""
-        start = tuple(self.pos)
-        goal = tuple(goal)
+        start: Tuple[int, int] = tuple(self.pos)
+        goal: Tuple[int, int] = tuple(goal)
         if start == goal:
             return None
 
@@ -66,7 +69,8 @@ class Ghost:
                 if self.maze[cy][cx].walls[name]:
                     continue
                 nxt = (cx + dx, cy + dy)
-                if not (0 <= nxt[0] < cols and 0 <= nxt[1] < rows) or nxt in came_from:
+                if not (0 <= nxt[0] < cols and 0 <= nxt[1] < rows) \
+                        or nxt in came_from:
                     continue
                 came_from[nxt] = (cell, name)
                 queue.append(nxt)
@@ -81,7 +85,7 @@ class Ghost:
         return came_from[cell][1]
 
     def move_ghost(self, dt: int, speed: float, goal=None) -> None:
-        
+
         x, y = self.pos
 
         if self.arrived:
@@ -102,7 +106,8 @@ class Ghost:
                 else:
                     self.target = [x, y]
             else:
-                self.direction = random.choice(["left", "right", "top", "bottom"])
+                self.direction = random.choice(["left", "right", "top",
+                                                "bottom"])
 
                 if not self.maze[y][x].walls[self.direction]:
                     dx, dy = DIRECTIONS[self.direction]
@@ -125,32 +130,34 @@ class Ghost:
             self.p_pos[1] += (self.target[1] - y) * step
             self.arrived = False
 
-    def initialize_pos(self):
+    def initialize_pos(self) -> None:
         self.pos = self.init_pos.copy()
         self.p_pos = self.init_pos.copy()
         self.target = self.init_pos.copy()
 
-    def is_edible(self, cur_time: float):
+    def is_edible(self, cur_time: float) -> float:
         return cur_time - self.edible_time < 10
-    
-    def can_respawn(self, cur_time: float):
+
+    def can_respawn(self, cur_time: float) -> bool:
         return self.eaten and cur_time - self.time_to_respawn >= 5
 
-        
+
 class Red(Ghost):
-    def __init__(self, maze, maze_size):
+    def __init__(self, maze, maze_size) -> None:
         super().__init__(maze, maze_size)
-        self.image = pygame.image.load("images/red_ghost.png")
-        self.edible_image = pygame.image.load("images/edible_red_ghost.png")
-        self.init_pos = [0, 0]
-        self.pos = self.init_pos.copy()
-        self.p_pos = self.init_pos.copy()
-        self.target = self.init_pos.copy()
-        self.direction = "right"
-        self.arrived = True
-    
+        self.image: Surface = pygame.image.load("images/red_ghost.png")
+        edible_image_str = "images/edible_red_ghost.png"
+        self.edible_image: Surface = pygame.image.load(edible_image_str)
+        self.init_pos: List[int] = [0, 0]
+        self.pos: List[int] = self.init_pos.copy()
+        self.p_pos: List[int] = self.init_pos.copy()
+        self.target: List[int] = self.init_pos.copy()
+        self.direction: str = "right"
+        self.arrived: bool = True
+
+
 class Blue(Ghost):
-    def __init__(self, maze, maze_size):
+    def __init__(self, maze, maze_size) -> None:
         super().__init__(maze, maze_size)
         self.image = pygame.image.load("images/blue_ghost.png")
         self.edible_image = pygame.image.load("images/edible_blue_ghost.png")
@@ -160,7 +167,8 @@ class Blue(Ghost):
         self.target = self.init_pos.copy()
         self.direction = "left"
         self.arrived = True
-    
+
+
 class Pink(Ghost):
     def __init__(self, maze, maze_size):
         super().__init__(maze, maze_size)
@@ -173,6 +181,7 @@ class Pink(Ghost):
         self.direction = "top"
         self.arrived = True
 
+
 class Yellow(Ghost):
     def __init__(self, maze, maze_size):
         super().__init__(maze, maze_size)
@@ -184,6 +193,3 @@ class Yellow(Ghost):
         self.target = self.init_pos.copy()
         self.direction = "top"
         self.arrived = True
-
-
-

@@ -1,13 +1,18 @@
 import pygame
 from pygame import Surface
+from pygame.event import Event
+from pygame.time import Clock
+from pygame.font import Font
 from src.highscores import HighScores
 from .game import Game
 from .cell import Cell
 from .wall import Wall
 from .parser.parsing import Parser
+from typing import List
+
 
 class MlxGraphics:
-    def __init__(self):
+    def __init__(self) -> None:
         self.width: int = 16 * Cell.size + Wall.width
         self.height: int = 16 * Cell.size + Wall.width + 100
         pygame.init()
@@ -15,24 +20,24 @@ class MlxGraphics:
             (self.width, self.height)
         )
         pygame.display.set_caption("PAC-MAN")
-        self.clock = pygame.time.Clock()
-        self.regular_font = pygame.font.Font(None, 28)
-        self.larger_font = pygame.font.Font(None, 70)
+        self.clock: Clock = pygame.time.Clock()
+        self.regular_font: Font = pygame.font.Font(None, 28)
+        self.larger_font: Font = pygame.font.Font(None, 70)
 
-    def clear(self, color: tuple[int, int, int]):
+    def clear(self, color: tuple[int, int, int]) -> None:
         self.screen.fill(color)
 
-    def show_image(self, path: str):
+    def show_image(self, path: str) -> None:
         self.clear((0, 0, 0))
         image = pygame.image.load(path).convert()
         self.screen.blit(image, (0, 0))
 
-    def draw_background(self):
+    def draw_background(self) -> None:
         self.show_image("images/main.png")
 
     def draw_text_centered(self, text: str, y: int,
                            color: tuple[int, int, int], x,
-                           large=False) -> None:
+                           large: bool = False) -> None:
         active_font = self.larger_font if large else self.regular_font
         text_surface = active_font.render(text, False, color)
         if x < 0:
@@ -41,35 +46,35 @@ class MlxGraphics:
 
     def present(self, fps: int = 60) -> float:
         pygame.display.flip()
-        return self.clock.tick(fps) /1000
+        return self.clock.tick(fps) / 1000
 
-    def poll_events(self):
+    def poll_events(self) -> List[Event]:
         return pygame.event.get()
 
-    def destroy(self):
+    def destroy(self) -> None:
         pygame.quit()
 
 
 class MainMenu:
-    def __init__(self, gfx: MlxGraphics):
-        self.gfx = gfx
-        self.highscore = HighScores()
-        
-        self.parser = Parser(self.gfx.screen)
-        self.options = [
+    def __init__(self, gfx: MlxGraphics) -> None:
+        self.gfx: MlxGraphics = gfx
+        self.highscore: HighScores = HighScores()
+
+        self.parser: Parser = Parser(self.gfx.screen)
+        self.options: List[str] = [
             "Start Game",
             "Highscores",
             "Instructions",
             "Quit"
         ]
-        self.selected_index = 0
-        self.running = True
-        self.state = "MENU"
+        self.selected_index: int = 0
+        self.running: bool = True
+        self.state: str = "MENU"
 
-    def highscores_list(self, path: str):
+    def highscores_list(self, path: str) -> List[tuple[str, int]]:
         return self.highscore.highscores_handle(path)
 
-    def handle_events(self):
+    def handle_events(self) -> None:
 
         if self.state in ["GAME", "HIGHSCORES"]:
             return
@@ -83,7 +88,7 @@ class MainMenu:
                 elif self.state == "SUBSCREEN":
                     self._handle_subscreen_key(event.key)
 
-    def _handle_menu_key(self, key: int):
+    def _handle_menu_key(self, key: int) -> None:
         if key == pygame.K_UP:
             self.selected_index = (self.selected_index - 1) % len(self.options)
         elif key == pygame.K_DOWN:
@@ -93,7 +98,7 @@ class MainMenu:
         elif key == pygame.K_ESCAPE:
             self.running = False
 
-    def _select_option(self):
+    def _select_option(self) -> None:
         if self.selected_index == 3:
             self.running = False
 
@@ -122,15 +127,15 @@ class MainMenu:
                 self.gfx.draw_text_centered(score_text, y, color,
                                             large=True, x=-1)
 
-    def _handle_subscreen_key(self, key: int):
+    def _handle_subscreen_key(self, key: int) -> None:
         if key == pygame.K_ESCAPE or key == pygame.K_BACKSPACE:
             self.state = "MENU"
 
-    def render(self):
+    def render(self) -> None:
         self.gfx.draw_background()
         self._render_options()
 
-    def _render_options(self):
+    def _render_options(self) -> None:
         for index, option in enumerate(self.options):
             y = 500 + (index * 80)
 
@@ -176,4 +181,3 @@ while menu.running:
     dt = gfx.present(60)
 
 gfx.destroy()
-
