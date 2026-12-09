@@ -6,7 +6,7 @@ import os
 
 class HighScores:
 
-    def highscores_handle(self, path: Path) -> list[tuple[str, int]]:
+    def highscores_handle(self, path: Path) -> list[tuple[str, int | str]]:
 
         path = Path(path)
 
@@ -37,7 +37,7 @@ class HighScores:
 
         raw_list = sorted(json_data.items(),
                           key=lambda x: x[1], reverse=True)[:10]
-        results = []
+        results: list[tuple[str, int | str]] = []
 
         for player, score in raw_list:
             if score >= 100000:

@@ -8,7 +8,8 @@ from .game import Game
 from .cell import Cell
 from .wall import Wall
 from .parser.parsing import Parser
-from typing import List
+from typing import List, Any
+from pathlib import Path
 
 
 class MlxGraphics:
@@ -36,7 +37,7 @@ class MlxGraphics:
         self.show_image("images/main.png")
 
     def draw_text_centered(self, text: str, y: int,
-                           color: tuple[int, int, int], x,
+                           color: tuple[int, int, int], x: int,
                            large: bool = False) -> None:
         active_font = self.larger_font if large else self.regular_font
         text_surface = active_font.render(text, False, color)
@@ -44,11 +45,11 @@ class MlxGraphics:
             x = (self.width - text_surface.get_width()) // 2
         self.screen.blit(text_surface, (x, y))
 
-    def present(self, fps: int = 60) -> float:
+    def present(self, fps: int = 60) -> int | Any:
         pygame.display.flip()
         return self.clock.tick(fps) / 1000
 
-    def poll_events(self) -> List[Event]:
+    def poll_events(self) -> List[Event] | Any:
         return pygame.event.get()
 
     def destroy(self) -> None:
@@ -71,7 +72,7 @@ class MainMenu:
         self.running: bool = True
         self.state: str = "MENU"
 
-    def highscores_list(self, path: str) -> List[tuple[str, int]]:
+    def highscores_list(self, path: Path) -> List[tuple[str, int | str]]:
         return self.highscore.highscores_handle(path)
 
     def handle_events(self) -> None:
@@ -112,7 +113,7 @@ class MainMenu:
         elif self.selected_index == 1:
             self.state = "SUBSCREEN"
             self.gfx.show_image("images/highscores.png")
-            results = self.highscores_list("highscores.json")
+            results = self.highscores_list(Path("highscores.json"))
 
             for index, (player, score) in enumerate(results):
                 y = 335 + (index * 95)

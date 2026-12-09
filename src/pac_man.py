@@ -1,4 +1,5 @@
 import pygame
+from typing import Any, Dict, List, Optional, Sequence
 # from .cell import Cell
 
 
@@ -11,7 +12,7 @@ DIRECTIONS = {
 
 
 class PacMan:
-    def __init__(self, maze):
+    def __init__(self, maze: List[List[Any]]) -> None:
 
         self.maze = maze
 
@@ -20,22 +21,22 @@ class PacMan:
         _top_image = pygame.image.load("images/pac_man/top.png")
         _bottom_image = pygame.image.load("images/pac_man/bottom.png")
 
-        self.images = {
+        self.images: Dict[str, pygame.Surface] = {
             "left": _left_image,
             "right": _right_image,
             "top": _top_image,
             "bottom": _bottom_image,
         }
 
-        self.init_pos = [7, 8]
-        self.pos = self.init_pos.copy()
-        self.p_pos = self.init_pos.copy()
+        self.init_pos: List[int] = [7, 8]
+        self.pos: List[int] = self.init_pos.copy()
+        self.p_pos: List[Any] = self.init_pos.copy()
 
         self.move = False
-        self.direction = "top"
-        self.next_direction = None
+        self.direction: str = "top"
+        self.next_direction: Optional[str] = None
         self.arrived = True
-        self.target = []
+        self.target: Sequence[int] = []
         self.hearts = 0
 
     def move_pac_man(self, dt: float, speed: float) -> None:
@@ -55,7 +56,7 @@ class PacMan:
                     target_y = y + dy
 
                     self.target = target_x, target_y
-                    self.direction = self.next_direction
+                    self.direction = next_direction
 
                 elif not self.maze[y][x].walls[direction]:
                     dx, dy = DIRECTIONS[direction]
@@ -82,7 +83,7 @@ class PacMan:
                 self.p_pos[1] += (self.target[1] - y) * step
                 self.arrived = False
 
-    def initialize_pos(self):
+    def initialize_pos(self) -> None:
         self.pos = self.init_pos.copy()
         self.p_pos = self.init_pos.copy()
         self.target = self.init_pos.copy()

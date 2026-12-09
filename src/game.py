@@ -30,7 +30,7 @@ class Game:
                 )
         ]
 
-    def play(self, dt: int) -> Tuple[str, int]:
+    def play(self, dt: int | float) -> Tuple[str, int]:
         if self.level == 1:
             return ("successed", self.score)
 

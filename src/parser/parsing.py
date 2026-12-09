@@ -19,7 +19,7 @@ class Parser:
             .convert()
         self.large_font: Font = pygame.font.Font(None, 180)
 
-    def highscore_parser(self, path: str, score: int) -> None:
+    def highscore_parser(self, path: str | Path, score: int) -> None:
 
         if isinstance(score, int):
             if score >= 100000:
