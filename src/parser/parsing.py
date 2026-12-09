@@ -1,3 +1,5 @@
+"""Player name entry screen and high score JSON persistence."""
+
 import pygame
 from pygame import Surface
 from pygame.font import Font
@@ -11,8 +13,14 @@ VALID = ascii_letters + digits + " "
 
 
 class Parser:
+    """Handle interactive player name input and save high scores."""
 
     def __init__(self, window: Surface) -> None:
+        """Initialize the name entry background and font on the window.
+
+        Args:
+            window: Pygame display surface for rendering the input screen.
+        """
         pygame.init()
         self.window: Surface = window
         self.bg_image: Surface = pygame.image.load("images/2ENTERNAME.png")\
@@ -20,7 +28,15 @@ class Parser:
         self.large_font: Font = pygame.font.Font(None, 180)
 
     def highscore_parser(self, path: str | Path, score: int) -> None:
+        """Prompt for a player name and record the score in a JSON file.
 
+        Args:
+            path: Path to the high scores JSON file.
+            score: Final score achieved by the player.
+
+        Raises:
+            ValueError: If the target file contains invalid JSON.
+        """
         path = Path(path)
         name = ""
 

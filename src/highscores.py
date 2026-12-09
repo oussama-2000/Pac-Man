@@ -1,3 +1,5 @@
+"""High score loading and formatting utilities."""
+
 # import pygame
 from pathlib import Path
 import json
@@ -5,9 +7,21 @@ import os
 
 
 class HighScores:
+    """Load, validate, and format top player high scores from JSON."""
 
     def highscores_handle(self, path: Path) -> list[tuple[str, int | str]]:
+        """Read high scores from a JSON file and return the top ten.
 
+        Args:
+            path: Path to the high scores JSON file.
+
+        Returns:
+            List of up to 10 ``(player, score)`` tuples sorted descending.
+            Scores >= 100000 are truncated to a string with ``...``.
+
+        Raises:
+            ValueError: If the file is missing or contains invalid JSON.
+        """
         path = Path(path)
 
         if not path.exists():

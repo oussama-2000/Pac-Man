@@ -1,3 +1,5 @@
+"""Maze rendering, entity updates, and gameplay collision logic."""
+
 import pygame
 from pygame import Surface
 from typing import Any, List
@@ -17,11 +19,25 @@ DIRECTIONS = {
 
 
 class Maze:
+    """Manage maze cells, entities, collectibles, HUD, and interactions."""
 
     def __init__(self, window: Surface, level: int,
                  maze_grid: List[List[Any]],
                  width: int, heigth: int, pacgums_number: int, duration: int,
                  pac_man_speed: float, ghosts_speed: float) -> None:
+        """Initialize the maze board, entities, collectibles, and HUD.
+
+        Args:
+            window: Pygame display surface for rendering.
+            level: Current level number.
+            maze_grid: 2D list of integer wall bitmasks.
+            width: Maze width in cells.
+            heigth: Maze height in cells.
+            pacgums_number: Target count of standard pac-gums to spawn.
+            duration: Time limit for the level in seconds.
+            pac_man_speed: Pac-Man movement speed in cells per second.
+            ghosts_speed: Ghost movement speed in cells per second.
+        """
         self.window = window
         self.level = level
         self.maze = maze_grid
@@ -61,6 +77,7 @@ class Maze:
         self._define_pac_gums_pos()
 
     def _build_maze(self) -> None:
+        """Convert raw bitmask grid entries into Cell instances."""
         for y in range(self._heigth):
             for x in range(self._width):
                 cell = Cell()
@@ -68,6 +85,7 @@ class Maze:
                 self.maze[y][x] = cell
 
     def _define_pac_gums_pos(self) -> None:
+        """Randomly place standard pac-gums on valid maze cells."""
         p = 0
         while p <= self.pac_gums_number:
             x = random.randint(0, self._width - 1)
@@ -78,6 +96,7 @@ class Maze:
             p += 1
 
     def _define_super_pac_gums_pos(self) -> None:
+        """Place super pac-gums in the four corners of the maze."""
         poss = [
             [0, 0],
             [self._heigth - 1, 0],
@@ -88,6 +107,7 @@ class Maze:
             self.s_pac_gums_pos.append(pos)
 
     def _draw_walls(self) -> None:
+        """Render maze walls and populate wall flags on each cell."""
         for y in range(self._heigth):
             for x in range(self._width):
                 cell = self.maze[y][x]
@@ -121,7 +141,7 @@ class Maze:
                     cell.walls["bottom"] = True
 
     def _draw_42_cells(self) -> None:
-
+        """Render solid closed cells (bitmask value 15)."""
         for y in range(self._heigth):
             for x in range(self._width):
                 pos = (
@@ -132,6 +152,7 @@ class Maze:
                     self.window.blit(Cell.image, pos)
 
     def _draw_pac_man(self) -> None:
+        """Draw Pac-Man using its current interpolated position and sprite."""
         pos = (
             self.PACMAN.p_pos[0] * Cell.size + Cell.size / 4,
             self.PACMAN.p_pos[1] * Cell.size + Cell.size / 4,
@@ -139,7 +160,11 @@ class Maze:
         self.window.blit(self.PACMAN.images[self.PACMAN.direction], pos)
 
     def _guid_pacman(self, key: int) -> None:
+        """Queue Pac-Man's next movement direction from an arrow key.
 
+        Args:
+            key: Pygame key code pressed by the user.
+        """
         if key == pygame.K_RIGHT:
             self.PACMAN.next_direction = "right"
 
@@ -153,7 +178,7 @@ class Maze:
             self.PACMAN.next_direction = "bottom"
 
     def _draw_ghosts(self) -> None:
-
+        """Render all active ghosts using normal or edible sprites."""
         for ghost in self.GHOSTS:
             pos = (
                 ghost.p_pos[0] * Cell.size + Cell.size / 4,
@@ -165,7 +190,7 @@ class Maze:
                 self.window.blit(ghost.image, pos)
 
     def _draw_pac_gums(self) -> None:
-
+        """Render all remaining standard pac-gums on the maze."""
         for pac_gum in self.pac_gums_pos:
             x, y = pac_gum
             pos = (
@@ -175,6 +200,7 @@ class Maze:
             self.window.blit(self.pac_gum_image, pos)
 
     def _draw_super_pac_gums(self) -> None:
+        """Render all remaining super pac-gums on the maze."""
         for s_pac_gum in self.s_pac_gums_pos:
             x, y = s_pac_gum
             pos = (
@@ -184,6 +210,7 @@ class Maze:
             self.window.blit(self.s_pac_gum_image, pos)
 
     def _draw_hearts(self) -> None:
+        """Render remaining player life icons in the bottom HUD."""
         margin: float = 0
         for _ in range(self.PACMAN.hearts):
             pos = (
@@ -194,6 +221,7 @@ class Maze:
             margin += 0.5
 
     def _draw_time(self) -> None:
+        """Render elapsed level time against total level duration."""
         spent_time = self.font.render(f"Time: {int(self.spent_time)} / "
                                       f"{self.duration} s", True, (255, 255,
                                                                    255))
@@ -205,6 +233,7 @@ class Maze:
         self.window.blit(spent_time, pos)
 
     def _draw_score(self) -> None:
+        """Render the current player score in the bottom HUD."""
         score = self.font.render(f"Score: {str(self.score)}", True, (255, 255,
                                                                      255))
         pos = (
@@ -214,6 +243,7 @@ class Maze:
         self.window.blit(score, pos)
 
     def _draw_level(self) -> None:
+        """Render the current level indicator in the bottom HUD."""
         level = self.font.render(f"Level: {self.level} / 10", True, (255, 255,
                                                                      255))
         pos = (
@@ -223,6 +253,7 @@ class Maze:
         self.window.blit(level, pos)
 
     def hundle_events(self) -> None:
+        """Process Pygame quit and keyboard input events for gameplay."""
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 pygame.quit()
@@ -239,6 +270,7 @@ class Maze:
                     self._guid_pacman(event.key)
 
     def _draw(self) -> None:
+        """Render the maze, entities, collectibles, and HUD elements."""
         self._draw_walls()
         self._draw_42_cells()
         self._draw_pac_gums()
@@ -251,6 +283,13 @@ class Maze:
         self._draw_time()
 
     def _eat(self, type: str, item: Any, points: int) -> None:
+        """Remove an eaten collectible or ghost and award points.
+
+        Args:
+            type: Category of item (``pac_gum``, ``super_pac_gum``, ``ghost``).
+            item: Position list or Ghost instance that was eaten.
+            points: Score value to add.
+        """
         if type == "pac_gum":
             self.pac_gums_pos.remove(item)
             self.score += points
@@ -263,19 +302,23 @@ class Maze:
             self.score += points
 
     def _run_away(self) -> None:
+        """Mark all active ghosts as edible and start their timer."""
         for ghost in self.GHOSTS:
             ghost.edible = True
             ghost.edible_time = time.time()
 
     def _initialize_poss(self) -> None:
+        """Reset Pac-Man and all active ghosts to initial positions."""
         self.PACMAN.initialize_pos()
         for ghost in self.GHOSTS:
             ghost.initialize_pos()
 
     def _all_pac_gums_eaten(self) -> bool:
+        """Return whether all standard and super pac-gums are collected."""
         return not self.pac_gums_pos and not self.s_pac_gums_pos
 
     def _respawn(self) -> None:
+        """Respawn eaten ghosts whose respawn cooldown has elapsed."""
         for ghost in self.DEAD_GHOSTS:
             if ghost.can_respawn(time.time()):
                 ghost.eaten = False
@@ -285,6 +328,14 @@ class Maze:
                 self.DEAD_GHOSTS.remove(ghost)
 
     def _move(self, dt: float) -> bool:
+        """Update Pac-Man and ghosts for one frame and resolve collisions.
+
+        Args:
+            dt: Time delta since the last frame, in seconds.
+
+        Returns:
+            False if Pac-Man loses all remaining hearts, True otherwise.
+        """
         if not self.PACMAN.move:
             return True
 

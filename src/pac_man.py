@@ -1,3 +1,5 @@
+"""Pac-Man player entity and grid movement logic."""
+
 import pygame
 from typing import Any, Dict, List, Optional, Sequence
 # from .cell import Cell
@@ -12,8 +14,14 @@ DIRECTIONS = {
 
 
 class PacMan:
-    def __init__(self, maze: List[List[Any]]) -> None:
+    """Represent the Pac-Man player character and handle its movement."""
 
+    def __init__(self, maze: List[List[Any]]) -> None:
+        """Initialize Pac-Man sprites, position, direction, and state.
+
+        Args:
+            maze: Two-dimensional grid of maze cells.
+        """
         self.maze = maze
 
         _left_image = pygame.image.load("images/pac_man/left.png")
@@ -40,7 +48,12 @@ class PacMan:
         self.hearts = 0
 
     def move_pac_man(self, dt: float, speed: float) -> None:
+        """Advance Pac-Man toward the target cell based on elapsed time.
 
+        Args:
+            dt: Time delta since the last frame, in seconds.
+            speed: Movement speed in cells per second.
+        """
         if self.move:
 
             x, y = self.pos
@@ -84,6 +97,7 @@ class PacMan:
                 self.arrived = False
 
     def initialize_pos(self) -> None:
+        """Reset Pac-Man to its initial position and stop movement."""
         self.pos = self.init_pos.copy()
         self.p_pos = self.init_pos.copy()
         self.target = self.init_pos.copy()

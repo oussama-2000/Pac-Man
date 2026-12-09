@@ -1,3 +1,5 @@
+"""Ghost entities, pathfinding, and enemy behavior for Pac-Man."""
+
 import pygame
 # from .cell import Cell
 from pygame import Surface
@@ -14,8 +16,16 @@ DIRECTIONS: Dict[str, Tuple[int, int]] = {
 
 
 class Ghost:
+    """Base class for ghost enemies, handling movement and state."""
+
     def __init__(self, maze: List[List[Any]],
                  maze_size: Tuple[int, int]) -> None:
+        """Initialize common ghost attributes and state flags.
+
+        Args:
+            maze: Two-dimensional grid of maze cells.
+            maze_size: Dimensions of the maze as ``(width, height)``.
+        """
         self.maze = maze
         self.maze_size = maze_size
         self.image: Any = None
@@ -32,6 +42,14 @@ class Ghost:
         self.time_to_respawn: float = 0
 
     def manhattan_flee(self, pac_pos: Sequence[int]) -> Optional[str]:
+        """Choose the open direction maximizing Manhattan distance.
+
+        Args:
+            pac_pos: Target position ``[x, y]`` to flee from.
+
+        Returns:
+            Direction name with the largest distance, or None if blocked.
+        """
         x, y = self.pos
         px, py = pac_pos
         best_dir: Optional[str] = None
@@ -50,8 +68,14 @@ class Ghost:
         return best_dir
 
     def _bfs_next_direction(self, goal: List[int]) -> None | str:
-        """Return the direction name of the first step on the
-        shortest path to goal, or None."""
+        """Return the first step direction on the shortest path to goal.
+
+        Args:
+            goal: Target grid coordinates ``[x, y]``.
+
+        Returns:
+            Direction name for the next step, or None if unreachable.
+        """
         start: Tuple[int, int] = (self.pos[0], self.pos[1])
         goal_t: Tuple[int, int] = (goal[0], goal[1])
         if start == goal_t:
@@ -88,7 +112,13 @@ class Ghost:
 
     def move_ghost(self, dt: float, speed: float,
                    goal: Optional[List[int]] = None) -> None:
+        """Move the ghost toward its next cell using AI or random choice.
 
+        Args:
+            dt: Time delta since the last frame, in seconds.
+            speed: Movement speed in cells per second.
+            goal: Optional target coordinates ``[x, y]`` to chase or flee.
+        """
         x, y = self.pos
 
         if self.arrived:
@@ -134,20 +164,45 @@ class Ghost:
             self.arrived = False
 
     def initialize_pos(self) -> None:
+        """Reset the ghost position and target to its starting cell."""
         self.pos = self.init_pos.copy()
         self.p_pos = self.init_pos.copy()
         self.target = self.init_pos.copy()
 
     def is_edible(self, cur_time: float) -> bool:
+        """Check whether the ghost is still within its edible window.
+
+        Args:
+            cur_time: Current timestamp in seconds.
+
+        Returns:
+            True if less than 10 seconds have elapsed since becoming edible.
+        """
         return cur_time - self.edible_time < 10
 
     def can_respawn(self, cur_time: float) -> bool:
+        """Check whether an eaten ghost is ready to respawn.
+
+        Args:
+            cur_time: Current timestamp in seconds.
+
+        Returns:
+            True if the ghost was eaten and at least 5 seconds passed.
+        """
         return self.eaten and cur_time - self.time_to_respawn >= 5
 
 
 class Red(Ghost):
+    """Red ghost starting at the top-left corner of the maze."""
+
     def __init__(self, maze: List[List[Any]],
                  maze_size: Tuple[int, int]) -> None:
+        """Initialize the red ghost sprites, position, and direction.
+
+        Args:
+            maze: Two-dimensional grid of maze cells.
+            maze_size: Dimensions of the maze as ``(width, height)``.
+        """
         super().__init__(maze, maze_size)
         self.image: Surface = pygame.image.load("images/red_ghost.png")
         edible_image_str = "images/edible_red_ghost.png"
@@ -161,8 +216,16 @@ class Red(Ghost):
 
 
 class Blue(Ghost):
+    """Blue ghost starting at the top-right corner of the maze."""
+
     def __init__(self, maze: List[List[Any]],
                  maze_size: Tuple[int, int]) -> None:
+        """Initialize the blue ghost sprites, position, and direction.
+
+        Args:
+            maze: Two-dimensional grid of maze cells.
+            maze_size: Dimensions of the maze as ``(width, height)``.
+        """
         super().__init__(maze, maze_size)
         self.image = pygame.image.load("images/blue_ghost.png")
         self.edible_image = pygame.image.load("images/edible_blue_ghost.png")
@@ -175,8 +238,16 @@ class Blue(Ghost):
 
 
 class Pink(Ghost):
+    """Pink ghost starting at the bottom-left corner of the maze."""
+
     def __init__(self, maze: List[List[Any]],
                  maze_size: Tuple[int, int]) -> None:
+        """Initialize the pink ghost sprites, position, and direction.
+
+        Args:
+            maze: Two-dimensional grid of maze cells.
+            maze_size: Dimensions of the maze as ``(width, height)``.
+        """
         super().__init__(maze, maze_size)
         self.image = pygame.image.load("images/pink_ghost.png")
         self.edible_image = pygame.image.load("images/edible_pink_ghost.png")
@@ -189,8 +260,16 @@ class Pink(Ghost):
 
 
 class Yellow(Ghost):
+    """Yellow ghost starting at the bottom-right corner of the maze."""
+
     def __init__(self, maze: List[List[Any]],
                  maze_size: Tuple[int, int]) -> None:
+        """Initialize the yellow ghost sprites, position, and direction.
+
+        Args:
+            maze: Two-dimensional grid of maze cells.
+            maze_size: Dimensions of the maze as ``(width, height)``.
+        """
         super().__init__(maze, maze_size)
         self.image = pygame.image.load("images/yellow_ghost.png")
         self.edible_image = pygame.image.load("images/edible_yellow_ghost.png")

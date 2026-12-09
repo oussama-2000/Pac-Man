@@ -1,8 +1,12 @@
+"""Wall bitmask constants and wall sprite assets."""
+
 import pygame
 # from .cell import Cell
 
 
 class Wall:
+    """Define directional wall bitmasks, thickness, and wall textures."""
+
     top = 1
     right = 2
     bottom = 4
