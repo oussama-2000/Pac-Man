@@ -21,10 +21,6 @@ class Parser:
 
     def highscore_parser(self, path: str | Path, score: int) -> None:
 
-        if isinstance(score, int):
-            if score >= 100000:
-                score == 100000
-
         path = Path(path)
         name = ""
 
@@ -73,6 +69,7 @@ class Parser:
                             and len(name) < 10:
                         name += event.unicode
 
+            self.window.blit(self.bg_image, (0, 0))
             text_surface = self.large_font.render(name.upper(), False,
                                                   (255, 255, 0))
             self.window.blit(text_surface, (80, 960))
