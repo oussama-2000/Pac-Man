@@ -1,5 +1,6 @@
 import pygame
-from .cell import Cell
+# from .cell import Cell
+
 
 class Wall:
     top = 1

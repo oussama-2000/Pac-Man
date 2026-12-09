@@ -1,4 +1,9 @@
 import pygame
+<<<<<<< HEAD
+=======
+from pygame import Surface
+from pygame.font import Font
+>>>>>>> f69cb507d8a8c7bca101c4cc57fcbbf251b5bf42
 from pathlib import Path
 from string import ascii_letters, digits
 import json
@@ -10,6 +15,7 @@ VALID = ascii_letters + digits + " "
 
 class Parser:
 
+<<<<<<< HEAD
     def __init__(self, window):
         pygame.init()
         self.window = window
@@ -17,6 +23,16 @@ class Parser:
         self.large_font = pygame.font.Font(None, 180)
 
     def highscore_parser(self, path, score):
+=======
+    def __init__(self, window: Surface) -> None:
+        pygame.init()
+        self.window: Surface = window
+        self.bg_image: Surface = pygame.image.load("images/2ENTERNAME.png")\
+            .convert()
+        self.large_font: Font = pygame.font.Font(None, 180)
+
+    def highscore_parser(self, path: str | Path, score: int) -> None:
+>>>>>>> f69cb507d8a8c7bca101c4cc57fcbbf251b5bf42
 
         if isinstance(score, int):
             if score >= 100000:
@@ -71,7 +87,11 @@ class Parser:
                         name += event.unicode
 
             text_surface = self.large_font.render(name.upper(), False,
+<<<<<<< HEAD
                                                 (255, 255, 0))
+=======
+                                                  (255, 255, 0))
+>>>>>>> f69cb507d8a8c7bca101c4cc57fcbbf251b5bf42
             self.window.blit(text_surface, (80, 960))
             pygame.display.flip()
 
