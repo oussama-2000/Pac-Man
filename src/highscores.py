@@ -54,6 +54,9 @@ class HighScores:
         results: list[tuple[str, int | str]] = []
 
         for player, score in raw_list:
+            if score < 0:
+                continue
+
             if score >= 100000:
                 score = str(score)[:6] + "..."
             results.append((player, score))
