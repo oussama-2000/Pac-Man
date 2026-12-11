@@ -32,7 +32,7 @@ class HighScores:
                 content = file.read()
 
             try:
-                json_data = json.loads(content)
+                json_data = json.loads(content) if content.strip() else {}
             except json.JSONDecodeError:
                 raise ValueError("Json File is Not Valid")
 
@@ -45,7 +45,7 @@ class HighScores:
                 content = file.read()
 
             try:
-                json_data = dict(json.loads(content))
+                json_data = json.loads(content) if content.strip() else {}
             except json.JSONDecodeError:
                 raise ValueError("Json File is Not Valid")
 
